@@ -1,0 +1,34 @@
+# lab target expectations (expected before scanning; verify on running lab)
+# IPs align with docker-compose fixed lab addresses.
+version: 1
+network: "172.28.0.0/24"
+notes: "Expected, not measured. Confirm with real scans; lab containers may vary by image version/config. Closed-port entries are representative ports that must not be open on these single-service lab containers."
+common_closed_ports: &common_closed_ports
+  - { port: 21, proto: tcp, state: closed }
+  - { port: 22, proto: tcp, state: closed }
+  - { port: 443, proto: tcp, state: closed }
+  - { port: 3306, proto: tcp, state: closed }
+  - { port: 8080, proto: tcp, state: closed }
+  - { port: 8443, proto: tcp, state: closed }
+targets:
+  - target_id_expected: juice-shop
+    address: "172.28.0.10"
+    kind: ip
+    expected_host_state: up
+    expected_ports:
+      - { port: 3000, proto: tcp, state: open, service_hint: "http (Juice Shop)" }
+    expected_closed_ports: *common_closed_ports
+  - target_id_expected: old-apache
+    address: "172.28.0.11"
+    kind: ip
+    expected_host_state: up
+    expected_ports:
+      - { port: 80, proto: tcp, state: open, service_hint: "http (Apache httpd 2.4.49)" }
+    expected_closed_ports: *common_closed_ports
+  - target_id_expected: nginx
+    address: "172.28.0.12"
+    kind: ip
+    expected_host_state: up
+    expected_ports:
+      - { port: 80, proto: tcp, state: open, service_hint: "http (nginx)" }
+    expected_closed_ports: *common_closed_ports
