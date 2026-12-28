@@ -13,6 +13,7 @@ from vulnforge.config import get_settings
 from vulnforge.db.client import close_client, get_db
 from vulnforge.db.repositories import write_audit_log
 from vulnforge.scanner.runner import scan_nmap
+from vulnforge.scanner.zap_client import ZapClient
 from vulnforge.scope.validator import validate
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -216,14 +217,41 @@ async def process_job(db: Any, scan: dict[str, Any], settings: Any, worker_id: s
             result_doc["payload"] = nmap_result
         await db.scan_results.insert_one(result_doc)
 
-        final_status = (
-            "cancelled"
-            if nmap_result.get("cancelled")
-            else (
-                "completed" if nmap_result.get("coverage") in {"complete", "partial"} else "failed"
+        zap_result: dict[str, Any] | None = None
+        if scan.get("web") and not cancel_event.is_set():
+            target_url = str(
+                (scan.get("target_snapshot") or {}).get("value") or normalised
             )
+            client = ZapClient(str(settings.zap_base_url), str(settings.zap_api_key))
+            zap_result = await client.passive_scan(target_url, cancel_event=cancel_event)
+            await db.scan_results.insert_one(
+                {
+                    "scan_id": scan_id,
+                    "kind": "zap",
+                    "idx": 1,
+                    "created_at": _now(),
+                    "coverage": zap_result.get("coverage"),
+                    "payload": zap_result,
+                }
+            )
+
+        zap_coverage = zap_result.get("coverage") if zap_result else "skipped"
+        coverages = [nmap_result.get("coverage"), zap_coverage]
+        cancelled_any = bool(
+            nmap_result.get("cancelled") or (zap_result and zap_result.get("cancelled"))
         )
-        error = nmap_result.get("error")
+        failed_any = "failed" in coverages
+        if cancelled_any:
+            final_status = "cancelled"
+        elif failed_any:
+            final_status = "failed"
+        else:
+            final_status = "scanned"
+        zap_error = zap_result.get("error") if zap_result else None
+        error = zap_error or nmap_result.get("error")
+        started = scan.get("started_at") or _now()
+        if isinstance(started, datetime) and started.tzinfo is None:
+            started = started.replace(tzinfo=UTC)
         stats = {
             "hosts": len(nmap_result.get("hosts", [])),
             "open_ports": sum(
@@ -232,8 +260,12 @@ async def process_job(db: Any, scan: dict[str, Any], settings: Any, worker_id: s
                 for p in h.get("ports", [])
                 if p.get("state") == "open"
             ),
+            "zap_alerts": int(zap_result.get("alert_count", 0)) if zap_result else 0,
+            "duration_s": round((_now() - started).total_seconds(), 2),
         }
-        nmap_version = str(nmap_result.get("nmap_version") or "unknown")
+        tool_versions = {"nmap": str(nmap_result.get("nmap_version") or "unknown")}
+        if zap_result:
+            tool_versions["zap"] = str(zap_result.get("version") or "unknown")
         await db.scan_jobs.update_one(
             {"_id": scan["_id"]},
             {
@@ -242,8 +274,9 @@ async def process_job(db: Any, scan: dict[str, Any], settings: Any, worker_id: s
                     "finished_at": _now(),
                     "error": error,
                     "coverage.nmap": nmap_result.get("coverage", "failed"),
+                    "coverage.zap": zap_coverage,
                     "stats": stats,
-                    "tool_versions": {"nmap": nmap_version},
+                    "tool_versions": tool_versions,
                 }
             },
         )
@@ -253,7 +286,11 @@ async def process_job(db: Any, scan: dict[str, Any], settings: Any, worker_id: s
             action="scan_job",
             target=scan_id,
             result=final_status,
-            details={"coverage": nmap_result.get("coverage"), "open_ports": stats["open_ports"]},
+            details={
+                "coverage": {"nmap": nmap_result.get("coverage"), "zap": zap_coverage},
+                "open_ports": stats["open_ports"],
+                "zap_alerts": stats["zap_alerts"],
+            },
         )
     finally:
         stop.set()

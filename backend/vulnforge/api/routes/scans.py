@@ -4,9 +4,10 @@ import hashlib
 from datetime import UTC, datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
 
+from vulnforge.analysis.retest import compare_scans
 from vulnforge.config import Settings, get_settings
 from vulnforge.db.client import get_db
 from vulnforge.db.repositories import write_audit_log
@@ -22,6 +23,7 @@ class ScanCreate(BaseModel):
     web: bool = False
     active_web: bool = False
     confirm_name: str | None = Field(default=None, max_length=200)
+    parent_scan_id: str | None = Field(default=None, max_length=128)
 
 
 def _now() -> datetime:
@@ -105,12 +107,9 @@ async def create_scan(
             detail={"message": "Target is out of scope", "reasons": decision.reasons},
         )
 
-    if payload.web or payload.active_web:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Web/ZAP scanning is not implemented yet (planned for V3)",
-        )
-        tags = target.get("tags", []) or []
+    if payload.active_web:
+        raw_tags = target.get("tags", [])
+        tags = raw_tags if isinstance(raw_tags, list) else []
         if "intentionally_vulnerable" not in tags:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -123,6 +122,16 @@ async def create_scan(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Active scan requires confirm_name matching target name",
             )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Active ZAP scanning is not implemented yet",
+        )
+
+    if payload.web and str(target.get("kind")) != "url":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Web scan requires a URL target",
+        )
 
     # one active scan per target / global lock
     active_status = {"status": {"$in": ["queued", "running"]}}
@@ -139,6 +148,17 @@ async def create_scan(
 
     now = _now()
     scan_id = _scan_id(payload.target_id, now)
+    parent_scan_id = None
+    if payload.parent_scan_id:
+        parent = await db.scan_jobs.find_one({"scan_id": payload.parent_scan_id}, {"_id": 0, "target_id": 1})
+        if not parent:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Parent scan not found")
+        if str(parent.get("target_id")) != payload.target_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Parent scan must belong to the same target",
+            )
+        parent_scan_id = payload.parent_scan_id
     doc: dict[str, Any] = {
         "scan_id": scan_id,
         "target_id": payload.target_id,
@@ -157,8 +177,8 @@ async def create_scan(
         "lease": {"worker": None, "until": None},
         "scope_checks": [{"stage": "scan_create", "allowed": True, "reasons": [], "ts": now}],
         "tool_versions": {},
-        "coverage": {"nmap": "pending", "zap": "skipped" if not payload.web else "pending"},
-        "parent_scan_id": None,
+        "coverage": {"nmap": "pending", "zap": "pending" if payload.web else "skipped"},
+        "parent_scan_id": parent_scan_id,
         "stats": {},
         "error": None,
         "created_by": str(user.get("sub")),
@@ -211,3 +231,23 @@ async def cancel_scan(
     )
     updated = await db.scan_jobs.find_one({"scan_id": scan_id}, {"_id": 0})
     return updated or {"scan_id": scan_id, "cancel_requested": True}
+
+
+@router.get("/{scan_id}/compare")
+async def compare_scan(
+    scan_id: str,
+    settings: Annotated[Settings, Depends(get_settings)],
+    _user: Annotated[dict[str, Any], Depends(require_roles("admin", "tester", "viewer"))],
+    baseline: str = Query(min_length=1, max_length=128),
+) -> dict[str, Any]:
+    db = get_db(settings)
+    scan = await db.scan_jobs.find_one({"scan_id": scan_id}, {"_id": 0, "target_id": 1})
+    base = await db.scan_jobs.find_one({"scan_id": baseline}, {"_id": 0, "target_id": 1})
+    if not scan or not base:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Scan not found")
+    if scan.get("target_id") != base.get("target_id"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Scans must belong to the same target",
+        )
+    return await compare_scans(db, baseline, scan_id)

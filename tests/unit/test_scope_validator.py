@@ -4,6 +4,7 @@ import ipaddress
 from pathlib import Path
 
 import yaml
+
 from vulnforge.scope.validator import Decision, validate
 
 ALLOWED = "172.28.0.0/24"

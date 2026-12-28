@@ -84,3 +84,66 @@ async def test_scan_cancel_and_conflict(client: AsyncClient, fake_db) -> None:  
     c = await client.post(f"/api/v1/scans/{scan_id}/cancel", headers=CSRF)
     assert c.status_code == 200
     assert c.json()["status"] == "cancelled"
+
+
+@pytest.mark.asyncio
+async def test_create_web_scan_requires_url_target(client: AsyncClient, fake_db) -> None:  # type: ignore[no-untyped-def]
+    await _login(client, fake_db, "admin")
+    target = await _create_target(client)
+    r = await client.post(
+        "/api/v1/scans",
+        json={"target_id": target["target_id"], "profile": "quick", "web": True},
+        headers=CSRF,
+    )
+    assert r.status_code == 400
+    assert "URL target" in r.json()["detail"]
+
+
+@pytest.mark.asyncio
+async def test_create_web_scan_on_url_target(client: AsyncClient, fake_db) -> None:  # type: ignore[no-untyped-def]
+    await _login(client, fake_db, "admin")
+    r = await client.post(
+        "/api/v1/targets",
+        json={
+            "name": "juice-web",
+            "kind": "url",
+            "value": "http://172.28.0.10:3000/",
+            "tags": ["intentionally_vulnerable"],
+            "criticality": "medium",
+            "attestation": {
+                "confirmed": True,
+                "basis": "owned",
+                "authorised_by": "tester",
+                "note": "lab",
+            },
+        },
+        headers=CSRF,
+    )
+    assert r.status_code == 200
+    target = r.json()
+    s = await client.post(
+        "/api/v1/scans",
+        json={"target_id": target["target_id"], "profile": "quick", "web": True},
+        headers=CSRF,
+    )
+    assert s.status_code == 200
+    assert s.json()["web"] is True
+    assert s.json()["coverage"]["zap"] == "pending"
+
+
+@pytest.mark.asyncio
+async def test_create_active_web_scan_still_rejected(client: AsyncClient, fake_db) -> None:  # type: ignore[no-untyped-def]
+    await _login(client, fake_db, "admin")
+    target = await _create_target(client)
+    r = await client.post(
+        "/api/v1/scans",
+        json={
+            "target_id": target["target_id"],
+            "profile": "quick",
+            "active_web": True,
+            "confirm_name": "juice",
+        },
+        headers=CSRF,
+    )
+    assert r.status_code == 400
+    assert "Active ZAP" in r.json()["detail"]

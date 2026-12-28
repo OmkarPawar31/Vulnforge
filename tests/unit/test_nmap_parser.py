@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+
 from vulnforge.scanner.nmap_parser import parse_nmap_xml
 from vulnforge.scanner.profiles import get_profile
 

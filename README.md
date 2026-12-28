@@ -1,12 +1,13 @@
-# VulnForge Light
+﻿# VulnForge Light
 
-Authorised vulnerability-assessment tool for a Docker lab (v1). See `docs/` and the master prompt.
+Authorised vulnerability-assessment tool for a Docker lab (v1). See `docs/`.
 
 ## Status
 - V0: Compose stack (mongo, api, scanner, zap, frontend + lab profile), auth/RBAC/CSRF/audit log/bootstrap.
 - V1: scope validator (IPv4/CIDR/URL, lab allowlist+deny-list), target registry with attestation, validate preview, E1 fixture/fuzz suite.
-- V2 (implemented, Docker-lab DoD pending): scan jobs API (create/list/get/cancel), worker claim+lease/heartbeat+expired-lease=`worker_lost`, scope re-validation before tool run, Nmap quick/standard profiles (fixed args, no shell), XML parsing (open/closed/filtered ports + host state), scan results/coverage/stats, basic Scans UI.
-- V3-V5: ZAP/NVD/KEV/findings/risk, retest/compare/report, full eval/docs polish (not implemented).
+- V2: scan jobs API (create/list/get/cancel), worker claim+lease/heartbeat+expired-lease=`worker_lost`, scope re-validation before tool run, Nmap quick/standard profiles (fixed args, no shell), XML parsing (open/closed/filtered ports + host state), scan results/coverage/stats, Scans UI.
+- V3: passive ZAP web scans for URL targets (scanner-executed), NVD CPE->CVE lookup with Mongo cache, CISA KEV enrichment, risk scoring, findings lifecycle (suspected/validated/resolved/false_positive), retest compare API/UI, markdown/JSON scan report.
+- V4: active ZAP scan gate exists in API model but active execution is still not enabled; reporting is minimal (no PDF).
 
 ## Quick start
 
@@ -24,13 +25,16 @@ Open http://127.0.0.1:3000
 - `python -m pytest -q`
 - `python -m ruff check --config backend/pyproject.toml backend/vulnforge scripts tests`
 
-## Verify V2 (Docker lab, required for DoD)
+## Verify V2/V3 (Docker lab, required for DoD)
 ```bash
 docker compose --profile lab up --build -d
 docker compose run --rm api python -m vulnforge.db.bootstrap
 docker compose run --rm api python /app/scripts/seed_admin.py --username admin --password 'ChangeMeNow123!' --role admin
 # register targets (UI or API): 172.28.0.10 (juice-shop), 172.28.0.11 (old-apache), 172.28.0.12 (nginx)
-# create scans and compare results with lab/ground_truth.yaml (manual)
+# create quick/standard scans and confirm they progress: queued -> running -> scanned -> completed
+# confirm findings are created after completion (scan stats/findings page)
+# run a second scan with parent_scan_id to compare (API /api/v1/scans/{id}/compare?baseline=... or UI Compare)
+# fetch report: /api/v1/reports/scan/{scan_id}?format=md
 # cancel a running scan and confirm job becomes cancelled / process terminated
 # tamper a target to out-of-scope value in DB, then confirm next scan fails with scope_violation audit
 ```
@@ -50,4 +54,5 @@ docker compose exec api python -c "import socket; socket.create_connection(('172
 ## Notes
 - Targets allowed in v1: IPv4/CIDR/URL inside `172.28.0.0/24` only (enforced at registration, scan create, and scanner).
 - No public IPs, hostnames, IPv6, exploitation, brute force, or user-supplied tool args.
-- Web/ZAP scanning is V3; scan creation rejects web/active_web for now.
+- Scanner performs scan execution; API performs NVD/KEV enrichment + analysis after scan reaches `scanned`.
+- Real end-to-end verification against the Docker lab is still required (not executed in this environment pass).

@@ -306,6 +306,80 @@ class FakeScanResults:
         return _Cursor()
 
 
+class FakeUpsertCollection:
+    def __init__(self) -> None:
+        self.docs: list[dict[str, Any]] = []
+
+    def _match(self, doc: dict[str, Any], filt: dict[str, Any]) -> bool:
+        return all(doc.get(k) == v for k, v in filt.items())
+
+    async def find_one(
+        self, filt: dict[str, Any], projection: dict[str, Any] | None = None
+    ) -> dict[str, Any] | None:
+        for doc in self.docs:
+            if self._match(doc, filt):
+                d = dict(doc)
+                if projection and projection.get("_id") == 0:
+                    d.pop("_id", None)
+                return d
+        return None
+
+    async def insert_one(self, doc: dict[str, Any]) -> None:
+        d = dict(doc)
+        d.setdefault("_id", f"u-{len(self.docs) + 1}")
+        self.docs.append(d)
+
+    async def update_one(
+        self, filt: dict[str, Any], update: dict[str, Any], upsert: bool = False
+    ) -> None:
+        for doc in self.docs:
+            if self._match(doc, filt):
+                for k, v in update.get("$set", {}).items():
+                    doc[k] = v
+                return
+        if upsert:
+            doc = dict(filt)
+            for k, v in update.get("$set", {}).items():
+                doc[k] = v
+            for k, v in update.get("$setOnInsert", {}).items():
+                doc[k] = v
+            self.docs.append(doc)
+
+    def find(self, filt: dict[str, Any], projection: dict[str, Any] | None = None):  # noqa: ANN201
+        parent = self
+
+        class _Cursor:
+            def __init__(self) -> None:
+                self._items = [dict(d) for d in parent.docs if parent._match(d, filt)]
+                for d in self._items:
+                    if projection and projection.get("_id") == 0:
+                        d.pop("_id", None)
+
+            def sort(self, key: str, direction: int):
+                def _val(d: dict[str, Any]) -> Any:
+                    if "." in key:
+                        a, b = key.split(".", 1)
+                        cur = d.get(a)
+                        return cur.get(b) if isinstance(cur, dict) else None
+                    return d.get(key)
+
+                self._items.sort(key=_val, reverse=direction == -1)
+                return self
+
+            def limit(self, n: int):
+                self._items = self._items[:n]
+                return self
+
+            def __aiter__(self):
+                async def gen():
+                    for item in self._items:
+                        yield item
+
+                return gen()
+
+        return _Cursor()
+
+
 class FakeDB:
     def __init__(self) -> None:
         self.users = FakeUsers()
@@ -313,6 +387,10 @@ class FakeDB:
         self.targets = FakeTargets()
         self.scan_jobs = FakeScanJobs()
         self.scan_results = FakeScanResults()
+        self.findings = FakeUpsertCollection()
+        self.scan_findings = FakeUpsertCollection()
+        self.nvd_cache = FakeUpsertCollection()
+        self.kev = FakeUpsertCollection()
 
 
 @pytest.fixture
@@ -334,14 +412,19 @@ def fake_db() -> FakeDB:
 @pytest_asyncio.fixture
 async def app(monkeypatch: pytest.MonkeyPatch, fake_db: FakeDB) -> AsyncGenerator[Any, None]:
     from vulnforge.api.routes import auth as auth_routes
+    from vulnforge.api.routes import findings as findings_routes
     from vulnforge.api.routes import scans as scans_routes
     from vulnforge.api.routes import targets as targets_routes
     from vulnforge.db import client as db_client
+
+    from vulnforge.api.routes import reports as reports_routes
 
     monkeypatch.setattr(db_client, "get_db", lambda settings=None: fake_db)
     monkeypatch.setattr(auth_routes, "get_db", lambda settings=None: fake_db)
     monkeypatch.setattr(targets_routes, "get_db", lambda settings=None: fake_db)
     monkeypatch.setattr(scans_routes, "get_db", lambda settings=None: fake_db)
+    monkeypatch.setattr(findings_routes, "get_db", lambda settings=None: fake_db)
+    monkeypatch.setattr(reports_routes, "get_db", lambda settings=None: fake_db)
 
     async def _noop_close() -> None:
         return None

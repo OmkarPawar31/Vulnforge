@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import asyncio
+import contextlib
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
@@ -8,7 +11,10 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from vulnforge.analysis.analyser import analyser_loop
 from vulnforge.api.routes.auth import router as auth_router
+from vulnforge.api.routes.findings import router as findings_router
+from vulnforge.api.routes.reports import router as reports_router
 from vulnforge.api.routes.scans import router as scans_router
 from vulnforge.api.routes.system import router as system_router
 from vulnforge.api.routes.targets import router as targets_router
@@ -16,12 +22,20 @@ from vulnforge.config import get_settings
 from vulnforge.db.client import close_client
 from vulnforge.security.rbac import authenticate_request
 
+logger = logging.getLogger("vulnforge.api")
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    settings = app.state.settings
+    task = asyncio.create_task(analyser_loop(settings), name="vulnforge-analyser")
+    logger.info("analysis worker started")
     try:
         yield
     finally:
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
         await close_client()
 
 
@@ -63,6 +77,8 @@ def create_app() -> FastAPI:
     app.include_router(auth_router, prefix="/api/v1")
     app.include_router(targets_router, prefix="/api/v1")
     app.include_router(scans_router, prefix="/api/v1")
+    app.include_router(findings_router, prefix="/api/v1")
+    app.include_router(reports_router, prefix="/api/v1")
     return app
 
 

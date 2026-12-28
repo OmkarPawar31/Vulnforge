@@ -5,6 +5,7 @@
 .mypy_cache/
 node_modules/
 .next/
+*.tsbuildinfo
 .env
 .env.*
 !.env.example
