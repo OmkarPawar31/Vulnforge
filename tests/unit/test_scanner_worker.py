@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
@@ -22,17 +22,29 @@ class S:
 async def test_claim_and_worker_lost() -> None:
     db = FakeDB()
     now = datetime.now(UTC)
-    db.scan_jobs.docs.append({
-        "_id": "s1", "scan_id": "scan_old", "target_id": "t1", "status": "running",
-        "created_at": now - timedelta(minutes=5),
-        "lease": {"worker": "w1", "until": now - timedelta(seconds=5)},
-        "cancel_requested": False,
-    })
-    db.scan_jobs.docs.append({
-        "_id": "s2", "scan_id": "scan_new", "target_id": "t1", "status": "queued",
-        "created_at": now, "lease": {"worker": None, "until": None}, "cancel_requested": False,
-        "profile": "quick",
-    })
+    db.scan_jobs.docs.append(
+        {
+            "_id": "s1",
+            "scan_id": "scan_old",
+            "target_id": "t1",
+            "status": "running",
+            "created_at": now - timedelta(minutes=5),
+            "lease": {"worker": "w1", "until": now - timedelta(seconds=5)},
+            "cancel_requested": False,
+        }
+    )
+    db.scan_jobs.docs.append(
+        {
+            "_id": "s2",
+            "scan_id": "scan_new",
+            "target_id": "t1",
+            "status": "queued",
+            "created_at": now,
+            "lease": {"worker": None, "until": None},
+            "cancel_requested": False,
+            "profile": "quick",
+        }
+    )
     lost = await _mark_worker_lost(db)
     assert lost == 1
     assert db.scan_jobs.docs[0]["status"] == "failed"
@@ -48,14 +60,26 @@ async def test_claim_and_worker_lost() -> None:
 @pytest.mark.asyncio
 async def test_scope_violation_marks_failed_and_audits(monkeypatch: pytest.MonkeyPatch) -> None:
     db = FakeDB()
-    db.targets.docs.append({
-        "_id": "t1", "target_id": "t1", "name": "bad", "kind": "ip", "value": "8.8.8.8",
-        "addresses": ["8.8.8.8"], "active": True,
-    })
+    db.targets.docs.append(
+        {
+            "_id": "t1",
+            "target_id": "t1",
+            "name": "bad",
+            "kind": "ip",
+            "value": "8.8.8.8",
+            "addresses": ["8.8.8.8"],
+            "active": True,
+        }
+    )
     now = datetime.now(UTC)
     scan = {
-        "_id": "s1", "scan_id": "scan_x", "target_id": "t1", "status": "running",
-        "profile": "quick", "created_at": now, "cancel_requested": False,
+        "_id": "s1",
+        "scan_id": "scan_x",
+        "target_id": "t1",
+        "status": "running",
+        "profile": "quick",
+        "created_at": now,
+        "cancel_requested": False,
         "lease": {"worker": "w1", "until": now + timedelta(seconds=60)},
     }
     db.scan_jobs.docs.append(scan)
@@ -82,14 +106,27 @@ async def test_process_job_scans_then_analyser_completes(monkeypatch: pytest.Mon
 
     monkeypatch.setattr("vulnforge.analysis.analyser.ensure_kev", _fake_kev)
     db = FakeDB()
-    db.targets.docs.append({
-        "_id": "t1", "target_id": "t1", "name": "juice-web", "kind": "url",
-        "value": "http://172.28.0.10:3000/", "addresses": ["172.28.0.10"], "active": True,
-    })
+    db.targets.docs.append(
+        {
+            "_id": "t1",
+            "target_id": "t1",
+            "name": "juice-web",
+            "kind": "url",
+            "value": "http://172.28.0.10:3000/",
+            "addresses": ["172.28.0.10"],
+            "active": True,
+        }
+    )
     now = datetime.now(UTC)
     scan = {
-        "_id": "s1", "scan_id": "scan_web", "target_id": "t1", "status": "running",
-        "profile": "quick", "web": True, "created_at": now, "cancel_requested": False,
+        "_id": "s1",
+        "scan_id": "scan_web",
+        "target_id": "t1",
+        "status": "running",
+        "profile": "quick",
+        "web": True,
+        "created_at": now,
+        "cancel_requested": False,
         "target_snapshot": {"value": "http://172.28.0.10:3000/"},
         "lease": {"worker": "w1", "until": now + timedelta(seconds=60)},
     }
@@ -100,9 +137,15 @@ async def test_process_job_scans_then_analyser_completes(monkeypatch: pytest.Mon
             "coverage": "complete",
             "cancelled": False,
             "nmap_version": "7.95",
-            "hosts": [{"address": "172.28.0.10", "state": "up", "ports": [
-                {"port": 3000, "proto": "tcp", "state": "open", "service": "http"},
-            ]}],
+            "hosts": [
+                {
+                    "address": "172.28.0.10",
+                    "state": "up",
+                    "ports": [
+                        {"port": 3000, "proto": "tcp", "state": "open", "service": "http"},
+                    ],
+                }
+            ],
         }
 
     class _FakeZap:
@@ -113,11 +156,21 @@ async def test_process_job_scans_then_analyser_completes(monkeypatch: pytest.Mon
         async def passive_scan(self, target_url, cancel_event=None):  # noqa: ANN001, ANN003
             assert target_url == "http://172.28.0.10:3000/"
             return {
-                "tool": "zap", "mode": "passive", "version": "2.16.0",
-                "coverage": "complete", "cancelled": False, "error": None,
+                "tool": "zap",
+                "mode": "passive",
+                "version": "2.16.0",
+                "coverage": "complete",
+                "cancelled": False,
+                "error": None,
                 "alert_count": 1,
-                "alerts": [{"alert": "Missing Header", "riskcode": "1", "pluginId": "90021",
-                            "url": "http://172.28.0.10:3000/"}],
+                "alerts": [
+                    {
+                        "alert": "Missing Header",
+                        "riskcode": "1",
+                        "pluginId": "90021",
+                        "url": "http://172.28.0.10:3000/",
+                    }
+                ],
             }
 
     monkeypatch.setattr("vulnforge.scanner.worker.scan_nmap", _fake_nmap)

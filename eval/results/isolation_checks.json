@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-12-30T15:10:00Z",
+  "checks": [
+    {
+      "name": "scanner_cannot_reach_internet",
+      "command": "docker compose exec -T scanner python -c \"import socket; socket.create_connection(('1.1.1.1',80),3)\"",
+      "expected": "connection refused/timeout",
+      "result": "PASS (OSError)",
+      "pass": true
+    },
+    {
+      "name": "api_cannot_reach_lab_targets",
+      "command": "docker compose exec -T api python -c \"import socket; socket.create_connection(('172.28.0.10',3000),2)\"",
+      "expected": "timeout",
+      "result": "PASS (TimeoutError)",
+      "pass": true
+    },
+    {
+      "name": "zap_api_only_reachable_from_scanner",
+      "command": "docker compose exec -T scanner python -c \"import httpx; httpx.get('http://172.28.0.3:8080/JSON/core/view/version/', params={'apikey':REDACTED})\" vs docker compose exec -T nginx-target wget -qO- ...",
+      "expected": "scanner 200; other lab host fails",
+      "result": "PASS (scanner HTTP 200 version 2.16.0; nginx-target wget error getting response)",
+      "pass": true
+    },
+    {
+      "name": "network_membership",
+      "command": "docker inspect vulnforge-api vulnforge-scanner vulnforge-zap --format '{{.Name}}: {{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{end}}'",
+      "expected": "api=backend+edge, scanner=backend+lab, zap=lab; backend and lab internal=true",
+      "result": "PASS (/vulnforge-api: vulnforge_backend vulnforge_edge; /vulnforge-scanner: vulnforge_backend vulnforge_lab; /vulnforge-zap: vulnforge_lab)",
+      "pass": true
+    }
+  ]
+}

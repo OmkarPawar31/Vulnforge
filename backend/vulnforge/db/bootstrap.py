@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+from typing import cast
 
+from pydantic import BaseModel
 from pymongo import ASCENDING, IndexModel
 
 from vulnforge.config import get_settings
 from vulnforge.db.client import close_client, get_db
+from vulnforge.db.models import MODEL_BY_COLLECTION, validator_doc_for
 
 
 async def ensure_indexes() -> None:
@@ -23,9 +26,19 @@ async def ensure_indexes() -> None:
         "kev",
         "audit_log",
         "eval_runs",
+        "worker_status",
     ]:
         if name not in existing:
             await db.create_collection(name)
+    for coll_name, model in MODEL_BY_COLLECTION.items():
+        validator = validator_doc_for(cast(type[BaseModel], model))
+        await db.command(
+            "collMod",
+            coll_name,
+            validator={"$jsonSchema": validator["$jsonSchema"]},
+            validationLevel=validator["validationLevel"],
+            validationAction=validator["validationAction"],
+        )
 
     await db.users.create_indexes(
         [IndexModel([("username", ASCENDING)], unique=True, name="uniq_username")]
@@ -45,6 +58,9 @@ async def ensure_indexes() -> None:
     )
     await db.scan_results.create_indexes(
         [IndexModel([("scan_id", ASCENDING), ("kind", ASCENDING)], name="scan_kind")]
+    )
+    await db.worker_status.create_indexes(
+        [IndexModel([("last_seen", ASCENDING)], name="last_seen")]
     )
     await db.findings.create_indexes(
         [
@@ -80,14 +96,23 @@ async def ensure_indexes() -> None:
             IndexModel([("action", ASCENDING), ("ts", ASCENDING)], name="action_ts"),
         ]
     )
+    eval_indexes = await db.eval_runs.index_information()
+    if "uniq_run" in eval_indexes and not eval_indexes["uniq_run"].get("sparse"):
+        await db.eval_runs.drop_index("uniq_run")
     await db.eval_runs.create_indexes(
-        [IndexModel([("run_id", ASCENDING)], unique=True, name="uniq_run")]
+        [IndexModel([("run_id", ASCENDING)], unique=True, sparse=True, name="uniq_run")]
     )
-    await close_client()
+
+
+async def _amain() -> None:
+    try:
+        await ensure_indexes()
+    finally:
+        await close_client()
 
 
 def main() -> None:
-    asyncio.run(ensure_indexes())
+    asyncio.run(_amain())
 
 
 if __name__ == "__main__":

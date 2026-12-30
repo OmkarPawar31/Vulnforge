@@ -16,9 +16,8 @@ PROFILES: dict[str, Profile] = {
         args=[
             "-sT",
             "-Pn",
-            "-v",
-            "-p",
-            "21,22,23,25,53,80,110,111,135,139,143,443,445,993,995,1433,1521,2049,3000,3306,3389,5432,5900,6001,8000,8080,8443",
+            "--top-ports",
+            "100",
             "-sV",
             "--version-intensity",
             "2",
@@ -30,16 +29,15 @@ PROFILES: dict[str, Profile] = {
             "-oX",
             "-",
         ],
-        timeout_s=330,
+        timeout_s=420,
     ),
     "standard": Profile(
         name="standard",
         args=[
             "-sT",
             "-Pn",
-            "-v",
-            "-p",
-            "1-1024,3000,8000,8080,8443,9000",
+            "--top-ports",
+            "1000",
             "-sV",
             "--version-intensity",
             "5",
@@ -51,7 +49,7 @@ PROFILES: dict[str, Profile] = {
             "-oX",
             "-",
         ],
-        timeout_s=660,
+        timeout_s=900,
     ),
 }
 

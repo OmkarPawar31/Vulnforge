@@ -1,13 +1,18 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import os
 import signal
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from vulnforge.scanner.nmap_parser import parse_nmap_version, parse_nmap_xml
+from vulnforge.scanner.nmap_parser import (
+    parse_nmap_partial_xml,
+    parse_nmap_version,
+    parse_nmap_xml,
+)
 from vulnforge.scanner.profiles import get_profile
 
 
@@ -18,6 +23,22 @@ class RunResult:
     stderr: str
     timed_out: bool
     cancelled: bool
+
+
+async def _kill_group(proc: asyncio.subprocess.Process) -> None:
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return
+    try:
+        await asyncio.wait_for(proc.wait(), timeout=3)
+    except TimeoutError:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        with contextlib.suppress(TimeoutError):
+            await asyncio.wait_for(proc.wait(), timeout=5)
 
 
 async def run_nmap(
@@ -34,7 +55,7 @@ async def run_nmap(
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
         start_new_session=True,
-        env={"PATH": os.environ.get("PATH", ""), "LC_ALL": "C"},
+        env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LC_ALL": "C"},
     )
     stdout_chunks: list[bytes] = []
     stderr_chunks: list[bytes] = []
@@ -59,45 +80,40 @@ async def run_nmap(
         if cancel_event is None:
             return
         while not cancel_event.is_set():
-            await asyncio.sleep(0.2)
-        cancelled = True
-        try:
-            os.killpg(proc.pid, signal.SIGTERM)
-        except ProcessLookupError:
-            return
-        try:
-            await asyncio.wait_for(proc.wait(), timeout=3)
-        except TimeoutError:
-            try:
-                os.killpg(proc.pid, signal.SIGKILL)
-            except ProcessLookupError:
+            if proc.returncode is not None:
                 return
+            await asyncio.sleep(0.2)
+        if proc.returncode is None:
+            cancelled = True
+            await _kill_group(proc)
 
-    readers = asyncio.gather(_read(proc.stdout, stdout_chunks), _read(proc.stderr, stderr_chunks))
+    readers_task: asyncio.Future[tuple[None, None]] = asyncio.gather(
+        _read(proc.stdout, stdout_chunks), _read(proc.stderr, stderr_chunks)
+    )
     watcher = asyncio.create_task(_watch_cancel())
     try:
-        await asyncio.wait_for(readers, timeout=profile.timeout_s)
+        await asyncio.wait_for(asyncio.shield(readers_task), timeout=profile.timeout_s)
         await asyncio.wait_for(proc.wait(), timeout=5)
     except TimeoutError:
-        timed_out = True
-        try:
-            os.killpg(proc.pid, signal.SIGTERM)
-        except ProcessLookupError:
-            pass
-        try:
-            await asyncio.wait_for(proc.wait(), timeout=3)
-        except TimeoutError:
-            try:
-                os.killpg(proc.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
+        if not cancelled:
+            timed_out = True
+        await _kill_group(proc)
     finally:
         if not watcher.done():
             watcher.cancel()
-        try:
+        with contextlib.suppress(asyncio.CancelledError):
             await watcher
-        except asyncio.CancelledError:
-            pass
+        if not readers_task.done():
+            try:
+                await asyncio.wait_for(readers_task, timeout=3)
+            except TimeoutError:
+                readers_task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await readers_task
+
+    if proc.returncode is None:
+        with contextlib.suppress(TimeoutError):
+            await asyncio.wait_for(proc.wait(), timeout=3)
 
     return RunResult(
         returncode=proc.returncode if proc.returncode is not None else -1,
@@ -125,16 +141,30 @@ async def scan_nmap(
     if res.stdout.strip():
         try:
             hosts = parse_nmap_xml(res.stdout)
-        except Exception as exc:  # noqa: BLE001
-            if res.cancelled or res.timed_out:
+        except Exception as exc:
+            hosts = []
+            if res.cancelled or res.timed_out or res.returncode != 0:
+                try:
+                    hosts = parse_nmap_partial_xml(res.stdout)
+                except Exception:
+                    hosts = []
                 coverage = "partial"
                 error = error or f"partial_xml:{exc.__class__.__name__}"
             else:
                 coverage = "failed"
                 error = f"xml_parse_error: {exc.__class__.__name__}"
-    elif not res.cancelled:
-        coverage = "failed" if res.returncode != 0 else coverage
-        error = error or (res.stderr.strip()[:500] or "no output")
+    if res.returncode != 0 and coverage == "complete":
+        coverage = "partial" if hosts else "failed"
+        error = error or (res.stderr.strip()[:500] or f"nmap exit {res.returncode}")
+    if (
+        not hosts
+        and not res.cancelled
+        and not res.timed_out
+        and res.returncode == 0
+        and coverage != "failed"
+    ):
+        coverage = "partial"
+        error = error or "no host records in nmap XML"
     return {
         "tool": "nmap",
         "profile": profile_name,

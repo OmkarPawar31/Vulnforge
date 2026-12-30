@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from vulnforge.config import Settings, get_settings
 from vulnforge.db.client import get_db
@@ -17,6 +17,8 @@ router = APIRouter(prefix="/targets", tags=["targets"])
 
 
 class Attestation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     confirmed: bool
     basis: str = Field(pattern="^(owned|written_authorisation)$")
     authorised_by: str = Field(min_length=1, max_length=200)
@@ -24,21 +26,27 @@ class Attestation(BaseModel):
 
 
 class TargetCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     name: str = Field(min_length=1, max_length=120)
     kind: str = Field(pattern="^(ip|cidr|url)$")
     value: str = Field(min_length=1, max_length=200)
-    tags: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list, max_length=20)
     criticality: str = Field(default="medium", pattern="^(low|medium|high)$")
     attestation: Attestation
 
 
 class TargetPatch(BaseModel):
-    tags: list[str] | None = None
+    model_config = ConfigDict(extra="forbid")
+
+    tags: list[str] | None = Field(default=None, max_length=20)
     criticality: str | None = Field(default=None, pattern="^(low|medium|high)$")
     active: bool | None = None
 
 
 class ValidateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     kind: str = Field(pattern="^(ip|cidr|url)$")
     value: str = Field(min_length=1, max_length=200)
 
@@ -158,6 +166,16 @@ async def create_target(
         "addresses": decision.addresses,
         "tags": sorted(set(payload.tags)),
         "criticality": payload.criticality,
+        "scope_checks": [
+            {
+                "stage": "registration",
+                "allowed": True,
+                "reasons": list(decision.reasons),
+                "ts": _now(),
+                "normalised": decision.normalised,
+                "addresses": list(decision.addresses),
+            }
+        ],
         "attestation": {
             "confirmed": True,
             "basis": payload.attestation.basis,
@@ -207,7 +225,8 @@ async def patch_target(
     if not updates:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No changes")
     updates["updated_at"] = _now()
-    await db.targets.update_one({"_id": target["_id"]}, {"$set": updates})
+    filt = {"_id": target["_id"]} if target.get("_id") is not None else {"target_id": target_id}
+    await db.targets.update_one(filt, {"$set": updates})
     await write_audit_log(
         db,
         actor=str(user.get("sub")),

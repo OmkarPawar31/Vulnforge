@@ -1,0 +1,263 @@
+{
+  "timestamp": "2026-12-30T15:10:49.434217+00:00",
+  "checks": [
+    {
+      "name": "api_health",
+      "pass": true,
+      "detail": {
+        "status": "ok"
+      }
+    },
+    {
+      "name": "system_status",
+      "pass": true,
+      "detail": {
+        "mongo": {
+          "reachable": true
+        },
+        "scanner_online": true,
+        "kev": {
+          "status": "ok",
+          "catalog_version": "2026.12.29",
+          "date_released": "2026-12-29T17:48:43.0698Z",
+          "count": 1874,
+          "fetched_at": "2026-12-30T14:36:40.785000",
+          "stale": false
+        },
+        "nvd": {
+          "status": "skipped",
+          "api_key_configured": false,
+          "last_fetched_at": null
+        },
+        "zap_mode": "passive_only"
+      }
+    },
+    {
+      "name": "nmap_juice-shop",
+      "pass": true,
+      "detail": {
+        "scan_id": "scan_03c1e4d41af143ac",
+        "state": "up",
+        "open_ports": [
+          [
+            3000,
+            "tcp",
+            "open"
+          ]
+        ],
+        "expected": [
+          [
+            3000,
+            "tcp",
+            "open"
+          ]
+        ],
+        "closed_ports_ok": true,
+        "nvd_status": "skipped",
+        "kev_status": "ok",
+        "kev_catalog_date": "2026.12.29",
+        "stats": {
+          "hosts": 1,
+          "open_ports": 1,
+          "closed_ports": 0,
+          "filtered_ports": 0,
+          "zap_alerts": 0,
+          "zap_out_of_scope_ignored": 0,
+          "duration_s": 14.45,
+          "findings": 0,
+          "ranked_findings": 0,
+          "info_findings": 0,
+          "cve_matches": 0,
+          "web_alerts": 0,
+          "kev_matches": 0,
+          "resolved": 0,
+          "not_comparable": 0
+        }
+      }
+    },
+    {
+      "name": "nmap_old-apache",
+      "pass": true,
+      "detail": {
+        "scan_id": "scan_eb07469687bd73ec",
+        "state": "up",
+        "open_ports": [
+          [
+            80,
+            "tcp",
+            "open"
+          ]
+        ],
+        "expected": [
+          [
+            80,
+            "tcp",
+            "open"
+          ]
+        ],
+        "closed_ports_ok": true,
+        "nvd_status": "ok",
+        "kev_status": "ok",
+        "kev_catalog_date": "2026.12.29",
+        "stats": {
+          "hosts": 1,
+          "open_ports": 1,
+          "closed_ports": 0,
+          "filtered_ports": 0,
+          "zap_alerts": 0,
+          "zap_out_of_scope_ignored": 0,
+          "duration_s": 8.13,
+          "findings": 50,
+          "ranked_findings": 50,
+          "info_findings": 0,
+          "cve_matches": 50,
+          "web_alerts": 0,
+          "kev_matches": 4,
+          "resolved": 0,
+          "not_comparable": 0
+        }
+      }
+    },
+    {
+      "name": "nmap_nginx",
+      "pass": true,
+      "detail": {
+        "scan_id": "scan_cb1024e19a5510a3",
+        "state": "up",
+        "open_ports": [
+          [
+            80,
+            "tcp",
+            "open"
+          ]
+        ],
+        "expected": [
+          [
+            80,
+            "tcp",
+            "open"
+          ]
+        ],
+        "closed_ports_ok": true,
+        "nvd_status": "ok",
+        "kev_status": "ok",
+        "kev_catalog_date": "2026.12.29",
+        "stats": {
+          "hosts": 1,
+          "open_ports": 1,
+          "closed_ports": 0,
+          "filtered_ports": 0,
+          "zap_alerts": 0,
+          "zap_out_of_scope_ignored": 0,
+          "duration_s": 8.79,
+          "findings": 0,
+          "ranked_findings": 0,
+          "info_findings": 0,
+          "cve_matches": 0,
+          "web_alerts": 0,
+          "kev_matches": 0,
+          "resolved": 0,
+          "not_comparable": 0
+        }
+      }
+    },
+    {
+      "name": "passive_zap",
+      "pass": true,
+      "detail": {
+        "scan_id": "scan_4c66411ffefa438a",
+        "coverage": "complete",
+        "version": "2.16.0",
+        "alert_count": 500,
+        "out_of_scope_alerts_ignored": 0,
+        "alerts_truncated": true,
+        "stats": {
+          "hosts": 1,
+          "open_ports": 1,
+          "closed_ports": 0,
+          "filtered_ports": 0,
+          "zap_alerts": 500,
+          "zap_out_of_scope_ignored": 0,
+          "duration_s": 25.37,
+          "findings": 499,
+          "ranked_findings": 408,
+          "info_findings": 91,
+          "cve_matches": 0,
+          "web_alerts": 499,
+          "kev_matches": 0,
+          "resolved": 0,
+          "not_comparable": 0
+        },
+        "kev_status": "ok",
+        "nvd_status": "skipped"
+      }
+    },
+    {
+      "name": "scan_cancellation",
+      "pass": true,
+      "detail": {
+        "scan_id": "scan_5225ecafe8b24541",
+        "cancel_code": 200,
+        "final_status": "cancelled"
+      }
+    },
+    {
+      "name": "out_of_scope_registration_rejected",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "detail": {
+          "message": "Target is out of scope",
+          "reasons": [
+            "address outside allowed CIDRs",
+            "global/public addresses are not allowed"
+          ]
+        }
+      }
+    },
+    {
+      "name": "out_of_scope_scan_rejected",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "detail": {
+          "message": "Target is out of scope",
+          "reasons": [
+            "address outside allowed CIDRs",
+            "global/public addresses are not allowed"
+          ]
+        },
+        "audit_found": true
+      }
+    },
+    {
+      "name": "repeated_analysis_no_duplicates",
+      "pass": true,
+      "detail": {
+        "scan_id": "scan_4c66411ffefa438a",
+        "before_target": 543,
+        "after_target": 543,
+        "before_scan": 0,
+        "after_scan": 0,
+        "stats_findings": 499
+      }
+    },
+    {
+      "name": "kev_enrichment",
+      "pass": true,
+      "detail": {
+        "status": "ok",
+        "catalog_version": "2026.12.29",
+        "date_released": "2026-12-29T17:48:43.0698Z",
+        "count": 1874,
+        "fetched_at": "2026-12-30T14:36:40.785000",
+        "stale": false
+      }
+    }
+  ],
+  "summary": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0
+  }
+}

@@ -130,13 +130,19 @@ def _address_allowed(
 
 
 def validate(
-    value: Any, kind: str, *, allowed_cidrs: list[str] | str, deny_cidrs: list[str] | str = ""
+    value: Any,
+    kind: Any,
+    *,
+    allowed_cidrs: list[str] | str = "172.28.0.0/24",
+    deny_cidrs: list[str] | str = "",
 ) -> Decision:
     base_err = _base_checks(value)
     if base_err:
         return _deny(base_err)
     if not isinstance(value, str):
         return _deny("value must be a string")
+    if not isinstance(kind, str):
+        return _deny("unsupported target kind")
 
     try:
         allowed, deny = _load_scope(allowed_cidrs=allowed_cidrs, deny_cidrs=deny_cidrs)
@@ -180,10 +186,18 @@ def validate(
             return _deny("cidr prefix must be /27 or more specific (max 32 addresses)")
         if net.num_addresses > 32:
             return _deny("cidr too large")
-        addresses = [
-            str(ipaddress.IPv4Address(int(net.network_address) + i))
-            for i in range(net.num_addresses)
-        ]
+        if _is_network_or_broadcast(net.network_address) or _is_network_or_broadcast(
+            net.broadcast_address
+        ):
+            return _deny("network or broadcast address not allowed", normalised=str(net))
+        addresses = (
+            [str(a) for a in net.hosts()]
+            if net.prefixlen <= 30
+            else [
+                str(ipaddress.IPv4Address(int(net.network_address) + i))
+                for i in range(net.num_addresses)
+            ]
+        )
         cidr_reasons: list[str] = []
         for addr_s in addresses:
             cidr_reasons.extend(_address_allowed(ipaddress.IPv4Address(addr_s), allowed, deny))
@@ -234,7 +248,7 @@ def validate(
         if port < 1 or port > 65535:
             return _deny("URL port out of range")
         reasons = _address_allowed(addr, allowed, deny)
-        normalised = f"{parts.scheme}://{addr}:{port}{parts.path or ''}"
+        normalised = f"{parts.scheme.lower()}://{addr}:{port}{parts.path or '/'}"
         if parts.query:
             normalised += f"?{parts.query}"
         if reasons:

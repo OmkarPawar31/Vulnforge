@@ -15,9 +15,12 @@ known-first-party = ["vulnforge", "tests"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["S101"]
+"**/eval/run_e1.py" = ["S603"]
+
 
 [tool.mypy]
 python_version = "3.12"
+platform = "linux"
 strict = true
 warn_unused_configs = true
 packages = ["vulnforge"]

@@ -47,6 +47,10 @@ services:
       timeout: 5s
       retries: 10
       start_period: 20s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     command: ["uvicorn", "vulnforge.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
   scanner:
@@ -80,7 +84,30 @@ services:
     image: zaproxy/zap-stable:2.16.0
     container_name: vulnforge-zap
     restart: unless-stopped
-    command: ["zap.sh", "-daemon", "-host", "0.0.0.0", "-port", "8080", "-config", "api.key=${ZAP_API_KEY}", "-config", "api.addrs.addr.name=.*", "-config", "api.addrs.addr.regex=true", "-config", "api.disablekey=false"]
+    command:
+      - zap.sh
+      - -daemon
+      - -host
+      - 0.0.0.0
+      - -port
+      - "8080"
+      - -notel
+      - -config
+      - api.key=${ZAP_API_KEY}
+      - -config
+      - 'api.addrs.addr.name=127\.0\.0\.1|172\.28\.0\.2|172\.28\.0\.3'
+      - -config
+      - api.addrs.addr.regex=true
+      - -config
+      - api.disablekey=false
+      - -config
+      - autoupdate.checkOnStart=false
+      - -config
+      - autoupdate.checkAddonUpdates=false
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     networks:
       lab:
         ipv4_address: 172.28.0.3

@@ -23,10 +23,23 @@ class Settings(BaseSettings):
     scope_allowed_cidrs: str = Field(default="172.28.0.0/24", alias="SCOPE_ALLOWED_CIDRS")
     scope_deny_cidrs: str = Field(default="172.28.0.2/32,172.28.0.3/32", alias="SCOPE_DENY_CIDRS")
     nvd_api_key: str = Field(default="", alias="NVD_API_KEY")
+    nvd_base_url: str = Field(
+        default="https://services.nvd.nist.gov/rest/json/cves/2.0", alias="NVD_BASE_URL"
+    )
+    kev_url: str = Field(
+        default="https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+        alias="KEV_URL",
+    )
     zap_api_key: str = Field(default="", alias="ZAP_API_KEY")
-    zap_base_url: str = Field(default="http://zap:8080", alias="ZAP_BASE_URL")
+    zap_base_url: str = Field(default="http://172.28.0.3:8080", alias="ZAP_BASE_URL")
     scan_max_targets_per_scan: int = Field(default=32, alias="SCAN_MAX_TARGETS_PER_SCAN")
-    rate_limit_login_per_minute: int = Field(default=5, alias="RATE_LIMIT_LOGIN_PER_MINUTE")
+    rate_limit_login_per_minute: int = Field(default=20, alias="RATE_LIMIT_LOGIN_PER_MINUTE")
+
+    risk_base_web: dict[str, float] = {"info": 0.0, "low": 25.0, "medium": 50.0, "high": 75.0}
+    risk_kev_bonus: float = 15.0
+    risk_criticality_adj: dict[str, float] = {"low": 0.0, "medium": 5.0, "high": 10.0}
+    risk_suspected_adj: float = -10.0
+    risk_confidence_adj: dict[str, float] = {"High": 0.0, "Medium": -5.0, "Low": -10.0}
 
     def validate_runtime(self) -> None:
         if self.app_env.lower() not in {"dev", "test"}:

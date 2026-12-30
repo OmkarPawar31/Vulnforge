@@ -4,13 +4,13 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from vulnforge.config import Settings, get_settings
 from vulnforge.db.client import get_db
 from vulnforge.db.repositories import write_audit_log
 from vulnforge.security.passwords import verify_password
-from vulnforge.security.rbac import get_current_user_claims
+from vulnforge.security.rbac import get_current_user_claims, require_roles
 from vulnforge.security.tokens import create_access_token
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -43,6 +43,8 @@ def reset_login_limiter() -> None:
 
 
 class LoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     username: str = Field(min_length=1, max_length=128)
     password: str = Field(min_length=1, max_length=256)
 
@@ -83,14 +85,18 @@ async def login(
         if failed >= 5:
             update["$set"]["locked_until"] = now + timedelta(minutes=15)
             update["$set"]["failed_logins"] = 0
-        await db.users.update_one({"_id": user["_id"]}, update)
+        user_filter = (
+            {"_id": user["_id"]} if user.get("_id") is not None else {"username": user["username"]}
+        )
+        await db.users.update_one(user_filter, update)
         await write_audit_log(
             db, actor=payload.username, action="login", target="self", result="failure", ip=ip
         )
         raise generic
-    await db.users.update_one(
-        {"_id": user["_id"]}, {"$set": {"failed_logins": 0, "locked_until": None}}
+    user_filter = (
+        {"_id": user["_id"]} if user.get("_id") is not None else {"username": user["username"]}
     )
+    await db.users.update_one(user_filter, {"$set": {"failed_logins": 0, "locked_until": None}})
     token = create_access_token(
         subject=str(user["username"]),
         role=str(user["role"]),
@@ -130,8 +136,7 @@ async def logout(
 
 
 @router.get("/me")
-async def me(request: Request) -> dict[str, Any]:
-    user = get_current_user_claims(request)
-    if not user:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
+async def me(
+    user: Annotated[dict[str, Any], Depends(require_roles("admin", "tester", "viewer"))],
+) -> dict[str, Any]:
     return {"username": user["sub"], "role": user["role"]}
