@@ -99,7 +99,12 @@ export default function Page() {
                   <td>{s.stats?.open_ports ?? "-"}</td><td>{s.stats?.findings ?? "-"}</td>
                   <td style={{ whiteSpace: "nowrap" }}>
                     {(s.status === "queued" || s.status === "running") && me?.role !== "viewer" ? <button onClick={() => cancel(s.scan_id)}>Cancel</button> : null}
-                    {(s.status === "completed" || s.status === "scanned") ? <a href={reportUrl(s.scan_id)} target="_blank" rel="noreferrer" style={{ marginLeft: 6 }}>Report</a> : null}
+                    {(s.status === "completed" || s.status === "scanned") ? (
+                      <>
+                        <a href={`/reports/${encodeURIComponent(s.scan_id)}`} target="_blank" rel="noreferrer" style={{ marginLeft: 6 }}>Print report</a>
+                        <a href={reportUrl(s.scan_id)} target="_blank" rel="noreferrer" style={{ marginLeft: 6 }}>MD</a>
+                      </>
+                    ) : null}
                     {s.parent_scan_id && (s.status === "completed") ? <button style={{ marginLeft: 6 }} onClick={() => doCompare(s.scan_id, s.parent_scan_id!)}>Compare</button> : null}
                   </td>
                 </tr>

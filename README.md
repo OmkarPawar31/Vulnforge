@@ -7,7 +7,7 @@ Authorised vulnerability-assessment tool for a Docker lab (v1). See `docs/`.
 - V1: scope validator (IPv4/CIDR/URL, lab allowlist+deny-list), target registry with attestation, validate preview, E1 fixture/fuzz suite.
 - V2: scan jobs API (create/list/get/cancel), worker claim+lease/heartbeat+expired-lease=`worker_lost`, scope re-validation before tool run, Nmap quick/standard profiles (fixed args, no shell), XML parsing (open/closed/filtered ports + host state), scan results/coverage/stats, Scans UI.
 - V3: passive ZAP web scans for URL targets (scanner-executed), NVD CPE->CVE lookup with Mongo cache, CISA KEV enrichment, risk scoring, findings lifecycle (suspected/validated/resolved/false_positive), retest compare API/UI, markdown/JSON scan report.
-- V4: active ZAP scan gate exists in API model but active execution is still not enabled; reporting is minimal (no PDF).
+- V4: active ZAP scan gate exists in API model but active execution is still not enabled; browser-printable report UI (`/reports/{scan_id}` with Print/Save PDF) plus markdown/JSON report endpoints; Docker lab acceptance and E1/E2/E3/E5 evaluations verified.
 
 ## Quick start
 
@@ -55,4 +55,6 @@ docker compose exec api python -c "import socket; socket.create_connection(('172
 - Targets allowed in v1: IPv4/CIDR/URL inside `172.28.0.0/24` only (enforced at registration, scan create, and scanner).
 - No public IPs, hostnames, IPv6, exploitation, brute force, or user-supplied tool args.
 - Scanner performs scan execution; API performs NVD/KEV enrichment + analysis after scan reaches `scanned`.
-- Real end-to-end verification against the Docker lab is still required (not executed in this environment pass).
+- Real end-to-end verification against the Docker lab was executed; see `eval/results/` for `docker_acceptance.json`, `isolation_checks.json`, and `e1`/`e2`/`e3`/`e5` evaluations.
+- PDF output is produced via the browser Print/Save PDF action on `/reports/{scan_id}`; there is no server-side PDF generator.
+- Set `NVD_API_KEY` to enable live NVD lookups for CPEs absent from the local cache; CISA KEV catalog is bundled/loaded via `scripts/download_kev.py`.

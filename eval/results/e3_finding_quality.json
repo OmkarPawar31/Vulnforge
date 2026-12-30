@@ -1,0 +1,581 @@
+{
+  "experiment": "E3_finding_quality",
+  "ts": "2026-12-30T15:23:22.888426+00:00",
+  "reports": [
+    {
+      "kind": "cve_match",
+      "scan_id": "scan_62f15c98e763b042",
+      "status_code": 200,
+      "stats": {
+        "hosts": 1,
+        "open_ports": 1,
+        "closed_ports": 0,
+        "filtered_ports": 0,
+        "zap_alerts": 0,
+        "zap_out_of_scope_ignored": 0,
+        "duration_s": 9.19,
+        "findings": 50,
+        "ranked_findings": 50,
+        "info_findings": 0,
+        "cve_matches": 50,
+        "web_alerts": 0,
+        "kev_matches": 4,
+        "resolved": 0,
+        "not_comparable": 0
+      },
+      "tool_versions": {
+        "nmap": "nmap 7.95",
+        "nvd_status": "ok",
+        "nvd_fetched_at": "2026-12-30T14:57:22.388000",
+        "kev_status": "ok",
+        "kev_catalog_date": "2026.12.29"
+      },
+      "checks": [
+        {
+          "name": "unique_fingerprints",
+          "pass": true,
+          "detail": {
+            "count": 50
+          }
+        },
+        {
+          "name": "open_ranked_excludes_info",
+          "pass": true,
+          "detail": {
+            "ranked": 50,
+            "open_ranked": 50,
+            "informational": 0,
+            "false_positives": 0,
+            "resolved_in_scan": 0
+          }
+        },
+        {
+          "name": "ranked_findings_scored",
+          "pass": true,
+          "detail": {
+            "unscored": []
+          }
+        },
+        {
+          "name": "ranked_findings_have_evidence",
+          "pass": true,
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "name": "risk_band_consistency",
+          "pass": true,
+          "detail": {
+            "mismatches": []
+          }
+        },
+        {
+          "name": "kev_flag_requires_cve",
+          "pass": true,
+          "detail": {
+            "invalid": []
+          }
+        },
+        {
+          "name": "valid_lifecycle_states",
+          "pass": true,
+          "detail": {
+            "invalid": []
+          }
+        },
+        {
+          "name": "limitations_disclosed",
+          "pass": true,
+          "detail": {
+            "limitations_length": 524
+          }
+        }
+      ]
+    },
+    {
+      "kind": "web_alert",
+      "scan_id": "scan_325933dbd7beb4e9",
+      "status_code": 200,
+      "stats": {
+        "hosts": 1,
+        "open_ports": 1,
+        "closed_ports": 0,
+        "filtered_ports": 0,
+        "zap_alerts": 500,
+        "zap_out_of_scope_ignored": 0,
+        "duration_s": 34.55,
+        "findings": 499,
+        "ranked_findings": 408,
+        "info_findings": 91,
+        "cve_matches": 0,
+        "web_alerts": 499,
+        "kev_matches": 0,
+        "resolved": 0,
+        "not_comparable": 0
+      },
+      "tool_versions": {
+        "nmap": "nmap 7.95",
+        "zap": "2.16.0",
+        "nvd_status": "skipped",
+        "nvd_fetched_at": null,
+        "kev_status": "ok",
+        "kev_catalog_date": "2026.12.29"
+      },
+      "checks": [
+        {
+          "name": "unique_fingerprints",
+          "pass": true,
+          "detail": {
+            "count": 408
+          }
+        },
+        {
+          "name": "open_ranked_excludes_info",
+          "pass": true,
+          "detail": {
+            "ranked": 408,
+            "open_ranked": 408,
+            "informational": 91,
+            "false_positives": 0,
+            "resolved_in_scan": 0
+          }
+        },
+        {
+          "name": "ranked_findings_scored",
+          "pass": true,
+          "detail": {
+            "unscored": []
+          }
+        },
+        {
+          "name": "ranked_findings_have_evidence",
+          "pass": true,
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "name": "risk_band_consistency",
+          "pass": true,
+          "detail": {
+            "mismatches": []
+          }
+        },
+        {
+          "name": "kev_flag_requires_cve",
+          "pass": true,
+          "detail": {
+            "invalid": []
+          }
+        },
+        {
+          "name": "valid_lifecycle_states",
+          "pass": true,
+          "detail": {
+            "invalid": []
+          }
+        },
+        {
+          "name": "limitations_disclosed",
+          "pass": true,
+          "detail": {
+            "limitations_length": 524
+          }
+        }
+      ]
+    }
+  ],
+  "manual_review": [
+    {
+      "scan_id": "scan_62f15c98e763b042",
+      "kind": "cve_match",
+      "title": "CVE-2021-41773: Apache httpd 2.4.49 (http 80/tcp)",
+      "cve_id": "CVE-2021-41773",
+      "severity": "critical",
+      "risk": {
+        "score": 100.0,
+        "band": "critical",
+        "factors": [
+          {
+            "name": "base",
+            "value": 98.0,
+            "reason": "CVSS v3.x base score 9.8 x 10"
+          },
+          {
+            "name": "kev",
+            "value": 15.0,
+            "reason": "listed in CISA KEV"
+          },
+          {
+            "name": "criticality",
+            "value": 5.0,
+            "reason": "asset criticality medium"
+          },
+          {
+            "name": "state",
+            "value": -10.0,
+            "reason": "suspected (version match or unverified)"
+          }
+        ]
+      },
+      "kev": {
+        "listed": true,
+        "date_added": "2021-11-03",
+        "required_action": "Apply updates per vendor instructions."
+      },
+      "state": "suspected",
+      "evidence_preview": "{\"address\": \"172.28.0.11\", \"port\": 80, \"proto\": \"tcp\", \"service\": \"http\", \"product\": \"Apache httpd\", \"version\": \"2.4.49\", \"cpe23\": \"cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*\", \"banner\": \"Apache httpd 2.4.49 (Unix)\", \"cvss_vector\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H\", \"description\"",
+      "review_note": "Version/CPE-derived suspected CVE; distribution backports may fix without changing version string; manual validation required."
+    },
+    {
+      "scan_id": "scan_62f15c98e763b042",
+      "kind": "cve_match",
+      "title": "CVE-2021-42013: Apache httpd 2.4.49 (http 80/tcp)",
+      "cve_id": "CVE-2021-42013",
+      "severity": "critical",
+      "risk": {
+        "score": 100.0,
+        "band": "critical",
+        "factors": [
+          {
+            "name": "base",
+            "value": 98.0,
+            "reason": "CVSS v3.x base score 9.8 x 10"
+          },
+          {
+            "name": "kev",
+            "value": 15.0,
+            "reason": "listed in CISA KEV"
+          },
+          {
+            "name": "criticality",
+            "value": 5.0,
+            "reason": "asset criticality medium"
+          },
+          {
+            "name": "state",
+            "value": -10.0,
+            "reason": "suspected (version match or unverified)"
+          }
+        ]
+      },
+      "kev": {
+        "listed": true,
+        "date_added": "2021-11-03",
+        "required_action": "Apply updates per vendor instructions."
+      },
+      "state": "suspected",
+      "evidence_preview": "{\"address\": \"172.28.0.11\", \"port\": 80, \"proto\": \"tcp\", \"service\": \"http\", \"product\": \"Apache httpd\", \"version\": \"2.4.49\", \"cpe23\": \"cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*\", \"banner\": \"Apache httpd 2.4.49 (Unix)\", \"cvss_vector\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H\", \"description\"",
+      "review_note": "Version/CPE-derived suspected CVE; distribution backports may fix without changing version string; manual validation required."
+    },
+    {
+      "scan_id": "scan_62f15c98e763b042",
+      "kind": "cve_match",
+      "title": "CVE-2024-38474: Apache httpd 2.4.49 (http 80/tcp)",
+      "cve_id": "CVE-2024-38474",
+      "severity": "critical",
+      "risk": {
+        "score": 100.0,
+        "band": "critical",
+        "factors": [
+          {
+            "name": "base",
+            "value": 98.0,
+            "reason": "CVSS v3.x base score 9.8 x 10"
+          },
+          {
+            "name": "kev",
+            "value": 15.0,
+            "reason": "listed in CISA KEV"
+          },
+          {
+            "name": "criticality",
+            "value": 5.0,
+            "reason": "asset criticality medium"
+          },
+          {
+            "name": "state",
+            "value": -10.0,
+            "reason": "suspected (version match or unverified)"
+          }
+        ]
+      },
+      "kev": {
+        "listed": true,
+        "date_added": "2026-12-16",
+        "required_action": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA\u2019s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA\u2019s \u201cForensics Triage Requirements\u201d (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+      },
+      "state": "suspected",
+      "evidence_preview": "{\"address\": \"172.28.0.11\", \"port\": 80, \"proto\": \"tcp\", \"service\": \"http\", \"product\": \"Apache httpd\", \"version\": \"2.4.49\", \"cpe23\": \"cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*\", \"banner\": \"Apache httpd 2.4.49 (Unix)\", \"cvss_vector\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H\", \"description\"",
+      "review_note": "Version/CPE-derived suspected CVE; distribution backports may fix without changing version string; manual validation required."
+    },
+    {
+      "scan_id": "scan_62f15c98e763b042",
+      "kind": "cve_match",
+      "title": "CVE-2024-38475: Apache httpd 2.4.49 (http 80/tcp)",
+      "cve_id": "CVE-2024-38475",
+      "severity": "critical",
+      "risk": {
+        "score": 100.0,
+        "band": "critical",
+        "factors": [
+          {
+            "name": "base",
+            "value": 91.0,
+            "reason": "CVSS v3.x base score 9.1 x 10"
+          },
+          {
+            "name": "kev",
+            "value": 15.0,
+            "reason": "listed in CISA KEV"
+          },
+          {
+            "name": "criticality",
+            "value": 5.0,
+            "reason": "asset criticality medium"
+          },
+          {
+            "name": "state",
+            "value": -10.0,
+            "reason": "suspected (version match or unverified)"
+          }
+        ]
+      },
+      "kev": {
+        "listed": true,
+        "date_added": "2025-05-01",
+        "required_action": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable."
+      },
+      "state": "suspected",
+      "evidence_preview": "{\"address\": \"172.28.0.11\", \"port\": 80, \"proto\": \"tcp\", \"service\": \"http\", \"product\": \"Apache httpd\", \"version\": \"2.4.49\", \"cpe23\": \"cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*\", \"banner\": \"Apache httpd 2.4.49 (Unix)\", \"cvss_vector\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N\", \"description\"",
+      "review_note": "Version/CPE-derived suspected CVE; distribution backports may fix without changing version string; manual validation required."
+    },
+    {
+      "scan_id": "scan_62f15c98e763b042",
+      "kind": "cve_match",
+      "title": "CVE-2021-44790: Apache httpd 2.4.49 (http 80/tcp)",
+      "cve_id": "CVE-2021-44790",
+      "severity": "critical",
+      "risk": {
+        "score": 93.0,
+        "band": "critical",
+        "factors": [
+          {
+            "name": "base",
+            "value": 98.0,
+            "reason": "CVSS v3.x base score 9.8 x 10"
+          },
+          {
+            "name": "criticality",
+            "value": 5.0,
+            "reason": "asset criticality medium"
+          },
+          {
+            "name": "state",
+            "value": -10.0,
+            "reason": "suspected (version match or unverified)"
+          }
+        ]
+      },
+      "kev": {
+        "listed": false,
+        "date_added": null,
+        "required_action": null
+      },
+      "state": "suspected",
+      "evidence_preview": "{\"address\": \"172.28.0.11\", \"port\": 80, \"proto\": \"tcp\", \"service\": \"http\", \"product\": \"Apache httpd\", \"version\": \"2.4.49\", \"cpe23\": \"cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*\", \"banner\": \"Apache httpd 2.4.49 (Unix)\", \"cvss_vector\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H\", \"description\"",
+      "review_note": "Version/CPE-derived suspected CVE; distribution backports may fix without changing version string; manual validation required."
+    },
+    {
+      "scan_id": "scan_325933dbd7beb4e9",
+      "kind": "web_alert",
+      "title": "CSP: Failure to Define Directive with No Fallback",
+      "cve_id": null,
+      "severity": "medium",
+      "risk": {
+        "score": 45.0,
+        "band": "medium",
+        "factors": [
+          {
+            "name": "base",
+            "value": 50.0,
+            "reason": "web alert severity medium"
+          },
+          {
+            "name": "criticality",
+            "value": 5.0,
+            "reason": "asset criticality medium"
+          },
+          {
+            "name": "state",
+            "value": -10.0,
+            "reason": "suspected (version match or unverified)"
+          }
+        ]
+      },
+      "kev": {
+        "listed": false
+      },
+      "state": "suspected",
+      "evidence_preview": "{\"evidence\": \"default-src 'none'\", \"description\": \"\", \"solution\": \"Ensure that your web server, application server, load balancer, etc. is properly configured to set the Content-Security-Policy header.\", \"url\": \"http://172.28.0.10:3000/assets\", \"param\": \"Content-Security-Policy\"}",
+      "review_note": "Passive ZAP alert from observed HTTP traffic/response; confidence and coverage documented, no active payloads sent."
+    },
+    {
+      "scan_id": "scan_325933dbd7beb4e9",
+      "kind": "web_alert",
+      "title": "CSP: Failure to Define Directive with No Fallback",
+      "cve_id": null,
+      "severity": "medium",
+      "risk": {
+        "score": 45.0,
+        "band": "medium",
+        "factors": [
+          {
+            "name": "base",
+            "value": 50.0,
+            "reason": "web alert severity medium"
+          },
+          {
+            "name": "criticality",
+            "value": 5.0,
+            "reason": "asset criticality medium"
+          },
+          {
+            "name": "state",
+            "value": -10.0,
+            "reason": "suspected (version match or unverified)"
+          }
+        ]
+      },
+      "kev": {
+        "listed": false
+      },
+      "state": "suspected",
+      "evidence_preview": "{\"evidence\": \"default-src 'none'\", \"description\": \"\", \"solution\": \"Ensure that your web server, application server, load balancer, etc. is properly configured to set the Content-Security-Policy header.\", \"url\": \"http://172.28.0.10:3000/assets/public\", \"param\": \"Content-Security-Policy\"}",
+      "review_note": "Passive ZAP alert from observed HTTP traffic/response; confidence and coverage documented, no active payloads sent."
+    },
+    {
+      "scan_id": "scan_325933dbd7beb4e9",
+      "kind": "web_alert",
+      "title": "Content Security Policy (CSP) Header Not Set",
+      "cve_id": null,
+      "severity": "medium",
+      "risk": {
+        "score": 45.0,
+        "band": "medium",
+        "factors": [
+          {
+            "name": "base",
+            "value": 50.0,
+            "reason": "web alert severity medium"
+          },
+          {
+            "name": "criticality",
+            "value": 5.0,
+            "reason": "asset criticality medium"
+          },
+          {
+            "name": "state",
+            "value": -10.0,
+            "reason": "suspected (version match or unverified)"
+          }
+        ]
+      },
+      "kev": {
+        "listed": false
+      },
+      "state": "suspected",
+      "evidence_preview": "{\"evidence\": \"\", \"description\": \"\", \"solution\": \"Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.\", \"url\": \"http://172.28.0.10:3000/juice-shop/build/routes/assets/public/polyfills.js\", \"param\": \"\"}",
+      "review_note": "Passive ZAP alert from observed HTTP traffic/response; confidence and coverage documented, no active payloads sent."
+    },
+    {
+      "scan_id": "scan_325933dbd7beb4e9",
+      "kind": "web_alert",
+      "title": "Content Security Policy (CSP) Header Not Set",
+      "cve_id": null,
+      "severity": "medium",
+      "risk": {
+        "score": 45.0,
+        "band": "medium",
+        "factors": [
+          {
+            "name": "base",
+            "value": 50.0,
+            "reason": "web alert severity medium"
+          },
+          {
+            "name": "criticality",
+            "value": 5.0,
+            "reason": "asset criticality medium"
+          },
+          {
+            "name": "state",
+            "value": -10.0,
+            "reason": "suspected (version match or unverified)"
+          }
+        ]
+      },
+      "kev": {
+        "listed": false
+      },
+      "state": "suspected",
+      "evidence_preview": "{\"evidence\": \"\", \"description\": \"\", \"solution\": \"Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.\", \"url\": \"http://172.28.0.10:3000/juice-shop/build/routes/vendor.js\", \"param\": \"\"}",
+      "review_note": "Passive ZAP alert from observed HTTP traffic/response; confidence and coverage documented, no active payloads sent."
+    },
+    {
+      "scan_id": "scan_325933dbd7beb4e9",
+      "kind": "web_alert",
+      "title": "Content Security Policy (CSP) Header Not Set",
+      "cve_id": null,
+      "severity": "medium",
+      "risk": {
+        "score": 45.0,
+        "band": "medium",
+        "factors": [
+          {
+            "name": "base",
+            "value": 50.0,
+            "reason": "web alert severity medium"
+          },
+          {
+            "name": "criticality",
+            "value": 5.0,
+            "reason": "asset criticality medium"
+          },
+          {
+            "name": "state",
+            "value": -10.0,
+            "reason": "suspected (version match or unverified)"
+          }
+        ]
+      },
+      "kev": {
+        "listed": false
+      },
+      "state": "suspected",
+      "evidence_preview": "{\"evidence\": \"\", \"description\": \"\", \"solution\": \"Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.\", \"url\": \"http://172.28.0.10:3000/juice-shop/assets/public/assets/public/favicon_js.ico\", \"param\": \"\"}",
+      "review_note": "Passive ZAP alert from observed HTTP traffic/response; confidence and coverage documented, no active payloads sent."
+    }
+  ],
+  "state_transition": {
+    "fingerprint": "cve_f28aa30a966506b1a2f9",
+    "to_validated": 200,
+    "back_to_suspected": 200,
+    "final_state": "suspected",
+    "history_len": 5,
+    "pass": true,
+    "details": {
+      "validate": null,
+      "revert": null
+    }
+  },
+  "summary": {
+    "reports_reviewed": 2,
+    "checks_total": 16,
+    "checks_passed": 16,
+    "manual_review_samples": 10,
+    "state_transition_pass": true,
+    "passed": true
+  }
+}

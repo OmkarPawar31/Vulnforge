@@ -1,0 +1,198 @@
+{
+  "experiment": "E5_retest_correctness",
+  "ts": "2026-12-30T15:23:26.579747+00:00",
+  "scenarios": [
+    {
+      "scenario": "1_new_finding",
+      "expected": {
+        "new": 1,
+        "unchanged": 0,
+        "comparable": true
+      },
+      "counts": {
+        "new": 1,
+        "unchanged": 0,
+        "resolved": 0,
+        "changed": 0,
+        "not_comparable": 0
+      },
+      "comparable": true,
+      "not_comparable_reasons": [],
+      "checks": {
+        "new": true,
+        "unchanged": true,
+        "comparable": true
+      },
+      "pass": true
+    },
+    {
+      "scenario": "2_unchanged_finding",
+      "expected": {
+        "unchanged": 1,
+        "new": 0,
+        "comparable": true
+      },
+      "counts": {
+        "new": 0,
+        "unchanged": 1,
+        "resolved": 0,
+        "changed": 0,
+        "not_comparable": 0
+      },
+      "comparable": true,
+      "not_comparable_reasons": [],
+      "checks": {
+        "unchanged": true,
+        "new": true,
+        "comparable": true
+      },
+      "pass": true
+    },
+    {
+      "scenario": "3_changed_severity_or_risk",
+      "expected": {
+        "changed": 1,
+        "unchanged": 0,
+        "comparable": true
+      },
+      "counts": {
+        "new": 0,
+        "unchanged": 0,
+        "resolved": 0,
+        "changed": 1,
+        "not_comparable": 0
+      },
+      "comparable": true,
+      "not_comparable_reasons": [],
+      "checks": {
+        "changed": true,
+        "unchanged": true,
+        "comparable": true
+      },
+      "pass": true
+    },
+    {
+      "scenario": "4_resolved_with_complete_coverage",
+      "expected": {
+        "resolved": 1,
+        "not_comparable": 0,
+        "comparable": true
+      },
+      "counts": {
+        "new": 0,
+        "unchanged": 0,
+        "resolved": 1,
+        "changed": 0,
+        "not_comparable": 0
+      },
+      "comparable": true,
+      "not_comparable_reasons": [],
+      "checks": {
+        "resolved": true,
+        "not_comparable": true,
+        "comparable": true
+      },
+      "pass": true
+    },
+    {
+      "scenario": "5_not_comparable_cancelled_scan",
+      "expected": {
+        "not_comparable": 1,
+        "comparable": false,
+        "reasons": "not completed"
+      },
+      "counts": {
+        "new": 0,
+        "unchanged": 0,
+        "resolved": 0,
+        "changed": 0,
+        "not_comparable": 1
+      },
+      "comparable": false,
+      "not_comparable_reasons": [
+        "scan B status is cancelled (not completed)"
+      ],
+      "checks": {
+        "not_comparable": true,
+        "comparable": true,
+        "reasons": true
+      },
+      "pass": true
+    },
+    {
+      "scenario": "6_not_comparable_partial_nmap_for_cve",
+      "expected": {
+        "resolved": 0,
+        "not_comparable": 1,
+        "comparable": false,
+        "reasons": "nmap coverage is not complete"
+      },
+      "counts": {
+        "new": 0,
+        "unchanged": 0,
+        "resolved": 0,
+        "changed": 0,
+        "not_comparable": 1
+      },
+      "comparable": false,
+      "not_comparable_reasons": [
+        "nmap coverage is not complete"
+      ],
+      "checks": {
+        "resolved": true,
+        "not_comparable": true,
+        "comparable": true,
+        "reasons": true
+      },
+      "pass": true
+    },
+    {
+      "scenario": "7_not_comparable_profile_downgrade",
+      "expected": {
+        "resolved": 0,
+        "not_comparable": 1,
+        "comparable": false,
+        "reasons": "less thorough"
+      },
+      "counts": {
+        "new": 0,
+        "unchanged": 0,
+        "resolved": 0,
+        "changed": 0,
+        "not_comparable": 1
+      },
+      "comparable": false,
+      "not_comparable_reasons": [
+        "comparison scan profile is less thorough than first-seen scan"
+      ],
+      "checks": {
+        "resolved": true,
+        "not_comparable": true,
+        "comparable": true,
+        "reasons": true
+      },
+      "pass": true
+    }
+  ],
+  "live_api": {
+    "baseline": "scan_4c66411ffefa438a",
+    "comparison_scan": "scan_325933dbd7beb4e9",
+    "status_code": 200,
+    "comparable": true,
+    "counts": {
+      "new": 0,
+      "unchanged": 499,
+      "resolved": 0,
+      "changed": 0,
+      "not_comparable": 0
+    },
+    "not_comparable_reasons": [],
+    "pass": true
+  },
+  "summary": {
+    "scenarios_total": 7,
+    "scenarios_passed": 7,
+    "live_api_pass": true,
+    "passed": true
+  }
+}

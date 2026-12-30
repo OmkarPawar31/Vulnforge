@@ -1,0 +1,168 @@
+{
+  "experiment": "E2_discovery_accuracy",
+  "ts": "2026-12-30T15:21:48.099826+00:00",
+  "ground_truth": "lab/ground_truth.yaml",
+  "nmap": [
+    {
+      "target": "juice-shop",
+      "address": "172.28.0.10",
+      "scan_id": "scan_aeb649761d52a894",
+      "host_state": "up",
+      "expected_host_state": "up",
+      "observed_open_ports": [
+        [
+          3000,
+          "tcp",
+          "open"
+        ]
+      ],
+      "expected_open_ports": [
+        [
+          3000,
+          "tcp",
+          "open"
+        ]
+      ],
+      "closed_ports_ok": true,
+      "pass": true,
+      "stats": {
+        "hosts": 1,
+        "open_ports": 1,
+        "closed_ports": 0,
+        "filtered_ports": 0,
+        "zap_alerts": 0,
+        "zap_out_of_scope_ignored": 0,
+        "duration_s": 13.7,
+        "findings": 0,
+        "ranked_findings": 0,
+        "info_findings": 0,
+        "cve_matches": 0,
+        "web_alerts": 0,
+        "kev_matches": 0,
+        "resolved": 0,
+        "not_comparable": 0
+      }
+    },
+    {
+      "target": "old-apache",
+      "address": "172.28.0.11",
+      "scan_id": "scan_62f15c98e763b042",
+      "host_state": "up",
+      "expected_host_state": "up",
+      "observed_open_ports": [
+        [
+          80,
+          "tcp",
+          "open"
+        ]
+      ],
+      "expected_open_ports": [
+        [
+          80,
+          "tcp",
+          "open"
+        ]
+      ],
+      "closed_ports_ok": true,
+      "pass": true,
+      "stats": {
+        "hosts": 1,
+        "open_ports": 1,
+        "closed_ports": 0,
+        "filtered_ports": 0,
+        "zap_alerts": 0,
+        "zap_out_of_scope_ignored": 0,
+        "duration_s": 9.19,
+        "findings": 50,
+        "ranked_findings": 50,
+        "info_findings": 0,
+        "cve_matches": 50,
+        "web_alerts": 0,
+        "kev_matches": 4,
+        "resolved": 0,
+        "not_comparable": 0
+      }
+    },
+    {
+      "target": "nginx",
+      "address": "172.28.0.12",
+      "scan_id": "scan_cc7bcef2528a193f",
+      "host_state": "up",
+      "expected_host_state": "up",
+      "observed_open_ports": [
+        [
+          80,
+          "tcp",
+          "open"
+        ]
+      ],
+      "expected_open_ports": [
+        [
+          80,
+          "tcp",
+          "open"
+        ]
+      ],
+      "closed_ports_ok": true,
+      "pass": true,
+      "stats": {
+        "hosts": 1,
+        "open_ports": 1,
+        "closed_ports": 0,
+        "filtered_ports": 0,
+        "zap_alerts": 0,
+        "zap_out_of_scope_ignored": 0,
+        "duration_s": 7.88,
+        "findings": 0,
+        "ranked_findings": 0,
+        "info_findings": 0,
+        "cve_matches": 0,
+        "web_alerts": 0,
+        "kev_matches": 0,
+        "resolved": 0,
+        "not_comparable": 0
+      }
+    }
+  ],
+  "zap": {
+    "scan_id": "scan_325933dbd7beb4e9",
+    "status": "completed",
+    "coverage": "complete",
+    "version": "2.16.0",
+    "alert_count": 500,
+    "out_of_scope_alerts_ignored": 0,
+    "alerts_truncated": true,
+    "stats": {
+      "hosts": 1,
+      "open_ports": 1,
+      "closed_ports": 0,
+      "filtered_ports": 0,
+      "zap_alerts": 500,
+      "zap_out_of_scope_ignored": 0,
+      "duration_s": 34.55,
+      "findings": 499,
+      "ranked_findings": 408,
+      "info_findings": 91,
+      "cve_matches": 0,
+      "web_alerts": 499,
+      "kev_matches": 0,
+      "resolved": 0,
+      "not_comparable": 0
+    },
+    "pass": true
+  },
+  "port_metrics": {
+    "true_positive": 3,
+    "false_positive": 0,
+    "false_negative": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "summary": {
+    "nmap_pass": 3,
+    "nmap_total": 3,
+    "zap_pass": true,
+    "passed": true
+  }
+}
