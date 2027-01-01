@@ -9,6 +9,12 @@ Authorised vulnerability-assessment tool for a Docker lab (v1). See `docs/`.
 - V3: passive ZAP web scans for URL targets (scanner-executed), NVD CPE->CVE lookup with Mongo cache, CISA KEV enrichment, risk scoring, findings lifecycle (suspected/validated/resolved/false_positive), retest compare API/UI, markdown/JSON scan report.
 - V4: active ZAP scan gate exists in API model but active execution is still not enabled; browser-printable report UI (`/reports/{scan_id}` with Print/Save PDF) plus markdown/JSON report endpoints; Docker lab acceptance and E1/E2/E3/E5 evaluations verified.
 
+## Latest verification (2027-01-01, local Docker)
+- Stack up/healthy (mongo/api/scanner/zap/frontend + lab targets). API health OK.
+- Unit tests (docker, no-deps): `168 passed`.
+- Lint: `ruff check` passed.
+- Eval E1: `5 passed`. Live E2/E3/E5 against running API: E2 precision/recall/F1=1.0 (nmap+ZAP pass), E3 16/16 checks pass, E5 7/7 scenarios pass. Artifacts refreshed in `eval/results/`.
+
 ## Quick start
 
 ```bash

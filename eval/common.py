@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -9,8 +10,15 @@ import httpx
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "http://127.0.0.1:18000/api/v1"
-ORIGIN = "http://127.0.0.1:13000"
+_DOTENV: dict[str, str] = {}
+for _line in (ROOT / ".env").read_text(encoding="utf-8").splitlines():
+    if _line.strip() and not _line.lstrip().startswith("#") and "=" in _line:
+        _key, _value = _line.split("=", 1)
+        _DOTENV[_key.strip()] = _value.strip()
+_API_PORT = _DOTENV.get("VULNFORGE_API_PORT", "18000")
+_WEB_PORT = _DOTENV.get("VULNFORGE_FRONTEND_PORT", "13000")
+BASE = os.environ.get("VULNFORGE_API_URL", f"http://127.0.0.1:{_API_PORT}/api/v1")
+ORIGIN = os.environ.get("VULNFORGE_ORIGIN", _DOTENV.get("CORS_ORIGIN", f"http://127.0.0.1:{_WEB_PORT}"))
 CSRF_HEADERS = {"X-Requested-With": "vulnforge", "Origin": ORIGIN}
 _DEMO_LOGIN = ("admin", "ChangeMeNow123!")
 

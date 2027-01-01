@@ -1,10 +1,10 @@
 {
   "experiment": "E3_finding_quality",
-  "ts": "2026-12-30T15:23:22.888426+00:00",
+  "ts": "2027-01-01T06:05:37.808335+00:00",
   "reports": [
     {
       "kind": "cve_match",
-      "scan_id": "scan_62f15c98e763b042",
+      "scan_id": "scan_60c0d2d3f3f7ffaf",
       "status_code": 200,
       "stats": {
         "hosts": 1,
@@ -13,7 +13,7 @@
         "filtered_ports": 0,
         "zap_alerts": 0,
         "zap_out_of_scope_ignored": 0,
-        "duration_s": 9.19,
+        "duration_s": 7.86,
         "findings": 50,
         "ranked_findings": 50,
         "info_findings": 0,
@@ -28,7 +28,7 @@
         "nvd_status": "ok",
         "nvd_fetched_at": "2026-12-30T14:57:22.388000",
         "kev_status": "ok",
-        "kev_catalog_date": "2026.12.29"
+        "kev_catalog_date": "2026.12.30"
       },
       "checks": [
         {
@@ -95,23 +95,23 @@
     },
     {
       "kind": "web_alert",
-      "scan_id": "scan_325933dbd7beb4e9",
+      "scan_id": "scan_b4373fb21ba31913",
       "status_code": 200,
       "stats": {
         "hosts": 1,
         "open_ports": 1,
         "closed_ports": 0,
         "filtered_ports": 0,
-        "zap_alerts": 500,
+        "zap_alerts": 95,
         "zap_out_of_scope_ignored": 0,
-        "duration_s": 34.55,
-        "findings": 499,
-        "ranked_findings": 408,
-        "info_findings": 91,
+        "duration_s": 36.72,
+        "findings": 95,
+        "ranked_findings": 80,
+        "info_findings": 15,
         "cve_matches": 0,
-        "web_alerts": 499,
+        "web_alerts": 95,
         "kev_matches": 0,
-        "resolved": 0,
+        "resolved": 404,
         "not_comparable": 0
       },
       "tool_versions": {
@@ -120,23 +120,23 @@
         "nvd_status": "skipped",
         "nvd_fetched_at": null,
         "kev_status": "ok",
-        "kev_catalog_date": "2026.12.29"
+        "kev_catalog_date": "2026.12.30"
       },
       "checks": [
         {
           "name": "unique_fingerprints",
           "pass": true,
           "detail": {
-            "count": 408
+            "count": 80
           }
         },
         {
           "name": "open_ranked_excludes_info",
           "pass": true,
           "detail": {
-            "ranked": 408,
-            "open_ranked": 408,
-            "informational": 91,
+            "ranked": 80,
+            "open_ranked": 80,
+            "informational": 15,
             "false_positives": 0,
             "resolved_in_scan": 0
           }
@@ -188,7 +188,7 @@
   ],
   "manual_review": [
     {
-      "scan_id": "scan_62f15c98e763b042",
+      "scan_id": "scan_60c0d2d3f3f7ffaf",
       "kind": "cve_match",
       "title": "CVE-2021-41773: Apache httpd 2.4.49 (http 80/tcp)",
       "cve_id": "CVE-2021-41773",
@@ -229,7 +229,7 @@
       "review_note": "Version/CPE-derived suspected CVE; distribution backports may fix without changing version string; manual validation required."
     },
     {
-      "scan_id": "scan_62f15c98e763b042",
+      "scan_id": "scan_60c0d2d3f3f7ffaf",
       "kind": "cve_match",
       "title": "CVE-2021-42013: Apache httpd 2.4.49 (http 80/tcp)",
       "cve_id": "CVE-2021-42013",
@@ -270,7 +270,7 @@
       "review_note": "Version/CPE-derived suspected CVE; distribution backports may fix without changing version string; manual validation required."
     },
     {
-      "scan_id": "scan_62f15c98e763b042",
+      "scan_id": "scan_60c0d2d3f3f7ffaf",
       "kind": "cve_match",
       "title": "CVE-2024-38474: Apache httpd 2.4.49 (http 80/tcp)",
       "cve_id": "CVE-2024-38474",
@@ -311,7 +311,7 @@
       "review_note": "Version/CPE-derived suspected CVE; distribution backports may fix without changing version string; manual validation required."
     },
     {
-      "scan_id": "scan_62f15c98e763b042",
+      "scan_id": "scan_60c0d2d3f3f7ffaf",
       "kind": "cve_match",
       "title": "CVE-2024-38475: Apache httpd 2.4.49 (http 80/tcp)",
       "cve_id": "CVE-2024-38475",
@@ -352,7 +352,7 @@
       "review_note": "Version/CPE-derived suspected CVE; distribution backports may fix without changing version string; manual validation required."
     },
     {
-      "scan_id": "scan_62f15c98e763b042",
+      "scan_id": "scan_60c0d2d3f3f7ffaf",
       "kind": "cve_match",
       "title": "CVE-2021-44790: Apache httpd 2.4.49 (http 80/tcp)",
       "cve_id": "CVE-2021-44790",
@@ -388,75 +388,7 @@
       "review_note": "Version/CPE-derived suspected CVE; distribution backports may fix without changing version string; manual validation required."
     },
     {
-      "scan_id": "scan_325933dbd7beb4e9",
-      "kind": "web_alert",
-      "title": "CSP: Failure to Define Directive with No Fallback",
-      "cve_id": null,
-      "severity": "medium",
-      "risk": {
-        "score": 45.0,
-        "band": "medium",
-        "factors": [
-          {
-            "name": "base",
-            "value": 50.0,
-            "reason": "web alert severity medium"
-          },
-          {
-            "name": "criticality",
-            "value": 5.0,
-            "reason": "asset criticality medium"
-          },
-          {
-            "name": "state",
-            "value": -10.0,
-            "reason": "suspected (version match or unverified)"
-          }
-        ]
-      },
-      "kev": {
-        "listed": false
-      },
-      "state": "suspected",
-      "evidence_preview": "{\"evidence\": \"default-src 'none'\", \"description\": \"\", \"solution\": \"Ensure that your web server, application server, load balancer, etc. is properly configured to set the Content-Security-Policy header.\", \"url\": \"http://172.28.0.10:3000/assets\", \"param\": \"Content-Security-Policy\"}",
-      "review_note": "Passive ZAP alert from observed HTTP traffic/response; confidence and coverage documented, no active payloads sent."
-    },
-    {
-      "scan_id": "scan_325933dbd7beb4e9",
-      "kind": "web_alert",
-      "title": "CSP: Failure to Define Directive with No Fallback",
-      "cve_id": null,
-      "severity": "medium",
-      "risk": {
-        "score": 45.0,
-        "band": "medium",
-        "factors": [
-          {
-            "name": "base",
-            "value": 50.0,
-            "reason": "web alert severity medium"
-          },
-          {
-            "name": "criticality",
-            "value": 5.0,
-            "reason": "asset criticality medium"
-          },
-          {
-            "name": "state",
-            "value": -10.0,
-            "reason": "suspected (version match or unverified)"
-          }
-        ]
-      },
-      "kev": {
-        "listed": false
-      },
-      "state": "suspected",
-      "evidence_preview": "{\"evidence\": \"default-src 'none'\", \"description\": \"\", \"solution\": \"Ensure that your web server, application server, load balancer, etc. is properly configured to set the Content-Security-Policy header.\", \"url\": \"http://172.28.0.10:3000/assets/public\", \"param\": \"Content-Security-Policy\"}",
-      "review_note": "Passive ZAP alert from observed HTTP traffic/response; confidence and coverage documented, no active payloads sent."
-    },
-    {
-      "scan_id": "scan_325933dbd7beb4e9",
+      "scan_id": "scan_b4373fb21ba31913",
       "kind": "web_alert",
       "title": "Content Security Policy (CSP) Header Not Set",
       "cve_id": null,
@@ -486,11 +418,11 @@
         "listed": false
       },
       "state": "suspected",
-      "evidence_preview": "{\"evidence\": \"\", \"description\": \"\", \"solution\": \"Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.\", \"url\": \"http://172.28.0.10:3000/juice-shop/build/routes/assets/public/polyfills.js\", \"param\": \"\"}",
+      "evidence_preview": "{\"evidence\": \"\", \"description\": \"\", \"solution\": \"Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.\", \"url\": \"http://172.28.0.10:3000/ftp/coupons_2013.md.bak\", \"param\": \"\"}",
       "review_note": "Passive ZAP alert from observed HTTP traffic/response; confidence and coverage documented, no active payloads sent."
     },
     {
-      "scan_id": "scan_325933dbd7beb4e9",
+      "scan_id": "scan_b4373fb21ba31913",
       "kind": "web_alert",
       "title": "Content Security Policy (CSP) Header Not Set",
       "cve_id": null,
@@ -520,11 +452,11 @@
         "listed": false
       },
       "state": "suspected",
-      "evidence_preview": "{\"evidence\": \"\", \"description\": \"\", \"solution\": \"Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.\", \"url\": \"http://172.28.0.10:3000/juice-shop/build/routes/vendor.js\", \"param\": \"\"}",
+      "evidence_preview": "{\"evidence\": \"\", \"description\": \"\", \"solution\": \"Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.\", \"url\": \"http://172.28.0.10:3000/juice-shop/build/routes/fileServer.js:39:13\", \"param\": \"\"}",
       "review_note": "Passive ZAP alert from observed HTTP traffic/response; confidence and coverage documented, no active payloads sent."
     },
     {
-      "scan_id": "scan_325933dbd7beb4e9",
+      "scan_id": "scan_b4373fb21ba31913",
       "kind": "web_alert",
       "title": "Content Security Policy (CSP) Header Not Set",
       "cve_id": null,
@@ -554,7 +486,75 @@
         "listed": false
       },
       "state": "suspected",
-      "evidence_preview": "{\"evidence\": \"\", \"description\": \"\", \"solution\": \"Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.\", \"url\": \"http://172.28.0.10:3000/juice-shop/assets/public/assets/public/favicon_js.ico\", \"param\": \"\"}",
+      "evidence_preview": "{\"evidence\": \"\", \"description\": \"\", \"solution\": \"Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.\", \"url\": \"http://172.28.0.10:3000/juice-shop/node_modules/express/lib/router/index.js:365:14\", \"param\": \"\"}",
+      "review_note": "Passive ZAP alert from observed HTTP traffic/response; confidence and coverage documented, no active payloads sent."
+    },
+    {
+      "scan_id": "scan_b4373fb21ba31913",
+      "kind": "web_alert",
+      "title": "Content Security Policy (CSP) Header Not Set",
+      "cve_id": null,
+      "severity": "medium",
+      "risk": {
+        "score": 45.0,
+        "band": "medium",
+        "factors": [
+          {
+            "name": "base",
+            "value": 50.0,
+            "reason": "web alert severity medium"
+          },
+          {
+            "name": "criticality",
+            "value": 5.0,
+            "reason": "asset criticality medium"
+          },
+          {
+            "name": "state",
+            "value": -10.0,
+            "reason": "suspected (version match or unverified)"
+          }
+        ]
+      },
+      "kev": {
+        "listed": false
+      },
+      "state": "suspected",
+      "evidence_preview": "{\"evidence\": \"\", \"description\": \"\", \"solution\": \"Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.\", \"url\": \"http://172.28.0.10:3000/ftp/quarantine\", \"param\": \"\"}",
+      "review_note": "Passive ZAP alert from observed HTTP traffic/response; confidence and coverage documented, no active payloads sent."
+    },
+    {
+      "scan_id": "scan_b4373fb21ba31913",
+      "kind": "web_alert",
+      "title": "Content Security Policy (CSP) Header Not Set",
+      "cve_id": null,
+      "severity": "medium",
+      "risk": {
+        "score": 45.0,
+        "band": "medium",
+        "factors": [
+          {
+            "name": "base",
+            "value": 50.0,
+            "reason": "web alert severity medium"
+          },
+          {
+            "name": "criticality",
+            "value": 5.0,
+            "reason": "asset criticality medium"
+          },
+          {
+            "name": "state",
+            "value": -10.0,
+            "reason": "suspected (version match or unverified)"
+          }
+        ]
+      },
+      "kev": {
+        "listed": false
+      },
+      "state": "suspected",
+      "evidence_preview": "{\"evidence\": \"\", \"description\": \"\", \"solution\": \"Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.\", \"url\": \"http://172.28.0.10:3000/sitemap.xml\", \"param\": \"\"}",
       "review_note": "Passive ZAP alert from observed HTTP traffic/response; confidence and coverage documented, no active payloads sent."
     }
   ],
@@ -563,7 +563,7 @@
     "to_validated": 200,
     "back_to_suspected": 200,
     "final_state": "suspected",
-    "history_len": 5,
+    "history_len": 9,
     "pass": true,
     "details": {
       "validate": null,

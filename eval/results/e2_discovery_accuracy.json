@@ -1,12 +1,12 @@
 {
   "experiment": "E2_discovery_accuracy",
-  "ts": "2026-12-30T15:21:48.099826+00:00",
+  "ts": "2027-01-01T06:05:35.903118+00:00",
   "ground_truth": "lab/ground_truth.yaml",
   "nmap": [
     {
       "target": "juice-shop",
       "address": "172.28.0.10",
-      "scan_id": "scan_aeb649761d52a894",
+      "scan_id": "scan_0ebec2e0bbed64fe",
       "host_state": "up",
       "expected_host_state": "up",
       "observed_open_ports": [
@@ -32,7 +32,7 @@
         "filtered_ports": 0,
         "zap_alerts": 0,
         "zap_out_of_scope_ignored": 0,
-        "duration_s": 13.7,
+        "duration_s": 13.2,
         "findings": 0,
         "ranked_findings": 0,
         "info_findings": 0,
@@ -46,7 +46,7 @@
     {
       "target": "old-apache",
       "address": "172.28.0.11",
-      "scan_id": "scan_62f15c98e763b042",
+      "scan_id": "scan_2bdc76e2a42e8ed6",
       "host_state": "up",
       "expected_host_state": "up",
       "observed_open_ports": [
@@ -72,7 +72,7 @@
         "filtered_ports": 0,
         "zap_alerts": 0,
         "zap_out_of_scope_ignored": 0,
-        "duration_s": 9.19,
+        "duration_s": 8.61,
         "findings": 50,
         "ranked_findings": 50,
         "info_findings": 0,
@@ -86,7 +86,7 @@
     {
       "target": "nginx",
       "address": "172.28.0.12",
-      "scan_id": "scan_cc7bcef2528a193f",
+      "scan_id": "scan_33d373432837a3c6",
       "host_state": "up",
       "expected_host_state": "up",
       "observed_open_ports": [
@@ -112,7 +112,7 @@
         "filtered_ports": 0,
         "zap_alerts": 0,
         "zap_out_of_scope_ignored": 0,
-        "duration_s": 7.88,
+        "duration_s": 9.29,
         "findings": 0,
         "ranked_findings": 0,
         "info_findings": 0,
@@ -125,26 +125,26 @@
     }
   ],
   "zap": {
-    "scan_id": "scan_325933dbd7beb4e9",
+    "scan_id": "scan_6401897dea65274a",
     "status": "completed",
     "coverage": "complete",
     "version": "2.16.0",
-    "alert_count": 500,
+    "alert_count": 95,
     "out_of_scope_alerts_ignored": 0,
-    "alerts_truncated": true,
+    "alerts_truncated": false,
     "stats": {
       "hosts": 1,
       "open_ports": 1,
       "closed_ports": 0,
       "filtered_ports": 0,
-      "zap_alerts": 500,
+      "zap_alerts": 95,
       "zap_out_of_scope_ignored": 0,
-      "duration_s": 34.55,
-      "findings": 499,
-      "ranked_findings": 408,
-      "info_findings": 91,
+      "duration_s": 32.35,
+      "findings": 95,
+      "ranked_findings": 80,
+      "info_findings": 15,
       "cve_matches": 0,
-      "web_alerts": 499,
+      "web_alerts": 95,
       "kev_matches": 0,
       "resolved": 0,
       "not_comparable": 0
